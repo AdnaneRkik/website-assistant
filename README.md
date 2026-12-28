@@ -3,7 +3,7 @@
 The chat on [adnaneautomations.com](https://adnaneautomations.com/). Visitors ask about my work in English, Spanish or French, and it answers from the text of the website only. It runs on Cloudflare's free plan.
 
 ## How it answers
-1. The site's own text is stored as 43 short fact sheets, one per service, project, demo and question.
+1. The site's own text is stored as 45 short fact sheets, one per service, project, demo and question.
 2. A question is matched against them by meaning and by word, so a French question finds English text.
 3. The model writes a short answer from the six best sheets and says which ones it used.
 4. Code checks the answer before the visitor sees it.
@@ -16,7 +16,7 @@ The chat on [adnaneautomations.com](https://adnaneautomations.com/). Visitors as
 If a check fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-40 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 15 checks without any AI.
+42 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 15 checks without any AI.
 
 Two things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.
