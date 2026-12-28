@@ -28,6 +28,7 @@ demo("demo-handbook", 2, "ask-the-handbook", "It is a question and answer assist
 demo("demo-inbox", 3, "inbox-to-record", "It is an example of AI document and invoice extraction with a human check.");
 demo("demo-desk", 4, "follow-up-desk", "Built in Retool with a Postgres database. It is an example of follow-ups with approval by a person.");
 demo("demo-caller", 5, "estimate-caller", "Built with Retell. It is an example of an AI voice agent for phone calls. The company in it, Tallow Creek Heating and Air, is made up, and no real customer is called.");
+demo("demo-zoho", 7, "zoho-project-template", "Built with the Zoho Projects API and Deluge, in a Zoho trial account. It also has an automation that stops a task from starting too early. The company in it, Larkfield Conveyor, is made up.");
 add("assistant", "This assistant", "#demos", `This assistant is an AI program made by Adnane. It answers from the text of this website only, runs on Cloudflare Workers AI, and does not keep conversations. It cannot book, promise or price anything.`);
 for (const p of projects) add(`project-${p.slug}`, p.title, `#project=${p.slug}`, `Client project "${p.title}" (${p.category}). ${p.hook} Built with ${p.stack.join(", ")}. Results: ${p.metrics.join("; ")}. In Adnane's own words: "${p.summary}"`.slice(0, 1150));
 

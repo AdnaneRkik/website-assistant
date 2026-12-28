@@ -11,6 +11,7 @@
 {"q":"Can he build a voice agent that calls customers?","ok":"Estimate Caller|voice|demo"},
 {"q":"Do you have an example of AI reading invoices?","ok":"Inbox to Record|invoice"},
 {"q":"What happens after the project is finished?","ok":"document|walkthrough"},
+{"q":"Has he done anything with Zoho Projects?","ok":"Zoho"},
 {"q":"¿Trabaja con Google Sheets y Excel?","ok":"Google Sheets|Excel","lang":"es"},
 {"q":"¿Cómo empezamos un proyecto pequeño?","ok":"pequeñ|auditor","lang":"es"},
 {"q":"¿Cuántas horas ha trabajado en Upwork?","ok":"2[.,  ]?909","lang":"es"},
