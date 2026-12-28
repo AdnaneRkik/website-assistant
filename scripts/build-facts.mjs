@@ -1,0 +1,37 @@
+// Collects what the website already says, one fact sheet per topic, and stores it with its embedding.
+// Run again after changing the site: node scripts/build-facts.mjs "../../04 Portfolio Website"
+import { readFileSync, writeFileSync } from "node:fs";
+import { restAi } from "./rest-ai.mjs";
+const site = process.argv[2]; if (!site) throw new Error("Give the folder of the website.");
+globalThis.window = {};
+for (const f of ["i18n-data.js", "projects-data.js", "reviews-data.js"]) (0, eval)(readFileSync(`${site}/${f}`, "utf8"));
+const { I18N: { en }, PORTFOLIO_DATA: { projects }, UPWORK: { stats }, REVIEWS } = window;
+const clean = (s) => String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const tools = readFileSync(`${site}/app.js`, "utf8").match(/BAND_TOOLS = (\[[^\]]+\])/)[1];
+const facts = [];
+const add = (id, title, link, text) => facts.push({ id, title, link, text: clean(text) });
+
+add("services", "Services", "#services", `Services Adnane offers: ${[1, 2, 3, 4].map((n) => `${en[`svc.${n}t`]}: ${en[`svc.${n}p`]}`).join(" ")} Typical results: dashboards, data pipelines, AI workflows and internal tools that replace manual work.`);
+add("industries", "Industries", "#services", `Adnane has shipped production systems for teams in these industries: ${en["ind.items"].join(", ")}.`);
+add("tools", "Tools", "#services", `Tools Adnane works with: ${JSON.parse(tools).join(", ")}. If a tool is not on this list but has an API or an export, he can work with it.`);
+add("proof", "Track record", "#reviews", `On Upwork, Adnane has delivered ${stats.jobs} projects and ${stats.hours.toLocaleString("en-US")} hours, with ${stats.jss} Job Success and the ${stats.badge} badge. There are ${stats.publicReviews} public reviews.`);
+const quotes = REVIEWS.filter((r) => r.q && r.q.length < 260).slice(0, 5);
+add("reviews", "Client reviews", "#reviews", `What clients wrote on Upwork: ${quotes.map((r) => `"${r.q}" (${r.t})`).join(" ")}`);
+add("about", "About Adnane", "#about", `In Adnane's own words: "${en["about.p1"]} ${en["about.p2"]}" Based in ${en["about.basedv"]}. Serves clients in: ${en["about.servingv"]}. Languages: English, French, Spanish. Education: ${en["edu.degs"].join("; ")}.`);
+add("audit", "Free automation audit", "/audit", `The automation audit is free. You answer 9 quick questions about how your business runs. Within 2 business days you get a written audit by email: the 3 to 5 most valuable things to automate, which need an AI agent and which just need a workflow, and roughly what each is worth. It is the best first step when you are not sure what to automate.`);
+add("price", "Prices", "#contact", `Prices, rates and quotes are not published on this website. The cost depends on the scope. Projects are hourly or fixed price with milestones. To get a price, describe the project to Adnane through the contact details at the bottom of the page or on Upwork, and he answers in writing.`);
+add("contact", "Contact", "#contact", `To contact or hire Adnane, use the email, phone or WhatsApp details at the bottom of the page, or his Upwork profile. He usually replies within one business day. If you do not know what to automate yet, start with the free audit.`);
+en["faq.items"].forEach((f, i) => add(`faq-${i + 1}`, f.q, "#faq", `Question: ${f.q} Answer from Adnane: ${f.a}`));
+const demo = (id, n, path, more) => add(id, en[`demo.${n}t`], `/demos/${path}/`, `Live demo "${en[`demo.${n}t`]}": ${en[`demo.${n}p`]} ${more} It is a demo with made-up data, not a client project. The code is public on GitHub.`);
+demo("demo-health", 1, "workflow-health-check", "It checks n8n and Make workflows for missing error handling and similar risks.");
+demo("demo-handbook", 2, "ask-the-handbook", "It is a question and answer assistant over documents (RAG) with an MCP server.");
+demo("demo-inbox", 3, "inbox-to-record", "It is an example of AI document and invoice extraction with a human check.");
+demo("demo-desk", 4, "follow-up-desk", "Built in Retool with a Postgres database. It is an example of follow-ups with approval by a person.");
+demo("demo-caller", 5, "estimate-caller", "Built with Retell. It is an example of an AI voice agent for phone calls. The company in it, Tallow Creek Heating and Air, is made up, and no real customer is called.");
+add("assistant", "This assistant", "#demos", `This assistant is an AI program made by Adnane. It answers from the text of this website only, runs on Cloudflare Workers AI, and does not keep conversations. It cannot book, promise or price anything.`);
+for (const p of projects) add(`project-${p.slug}`, p.title, `#project=${p.slug}`, `Client project "${p.title}" (${p.category}). ${p.hook} Built with ${p.stack.join(", ")}. Results: ${p.metrics.join("; ")}. In Adnane's own words: "${p.summary}"`.slice(0, 1150));
+
+const { data } = await restAi().run("@cf/baai/bge-m3", { text: facts.map((f) => `${f.title}. ${f.text}`) });
+facts.forEach((f, i) => { const n = Math.hypot(...data[i]); f.vector = data[i].map((x) => Math.round((x / n) * 1e4) / 1e4); });
+writeFileSync(new URL("../functions/_lib/assistant/facts-data.js", import.meta.url), "// Built by scripts/build-facts.mjs from the website. Do not edit.\nexport const FACTS = [\n" + facts.map((f) => JSON.stringify(f)).join(",\n") + "\n];\n");
+console.log(`${facts.length} fact sheets, ${facts.reduce((n, f) => n + f.text.length, 0)} characters`);

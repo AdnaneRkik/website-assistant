@@ -1,0 +1,13 @@
+{
+  "name": "website-assistant",
+  "version": "1.0.0",
+  "description": "A website assistant that answers only from the site's own text and checks each answer in code. Runs on Cloudflare's free plan.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "facts": "node scripts/build-facts.mjs",
+    "eval": "node eval/run.mjs"
+  }
+}

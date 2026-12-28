@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { ask, names, search, verify } from "../functions/_lib/assistant/core.js";
+import { FACTS } from "../functions/_lib/assistant/facts-data.js";
+import { onRequestPost } from "../functions/api/assistant.js";
+
+const pick = (...ids) => ids.map((id) => FACTS.find((f) => f.id === id));
+const facts = pick("proof", "tools", "price", "demo-caller");
+const say = (answer, more = {}) => ({ found: true, missing: "", answer, facts: [1, 2], ...more });
+const status = (reply, q = "What does he do?") => verify(reply, facts, q).status;
+const model = (reply) => ({ run: async (m) => (m.includes("bge") ? { data: [FACTS[0].vector] } : { response: JSON.stringify(reply) }) });
+
+test("a supported answer passes, with its sources", () => {
+  const r = verify(say("Adnane has delivered 85 projects and 2,909 hours on Upwork."), facts, "How many projects?");
+  assert.equal(r.status, "answered"); assert.deepEqual(r.used.map((f) => f.id), ["proof", "tools"]);
+});
+test("numbers written the Spanish or French way are the same numbers", () => {
+  for (const n of ["2.909", "2 909", "2\u202f909", "2909"]) assert.equal(status(say(`Son ${n} horas.`)), "answered", n);
+});
+test("a number that is not in the facts is refused", () => assert.equal(status(say("He has 20 years of experience.")), "unsure"));
+test("a name the site does not know is refused, wherever it stands", () => {
+  assert.equal(status(say("Adnane works with Salesforce.")), "unsure");
+  assert.equal(status(say("Salesforce is something he knows well."), "Does he know Salesforce?"), "unsure");
+  assert.equal(status(say("Yes, he knows netsuite."), "Does he know NetSuite?"), "unsure");
+});
+test("an unknown tool may be named as missing next to a true answer", () => {
+  const r = verify(say("There is nothing about Salesforce here, but Adnane works with HubSpot.", { missing: "Salesforce" }), facts, "Does he know Salesforce?");
+  assert.equal(r.status, "answered"); assert.equal(r.missing, "Salesforce");
+});
+test("the missing name must come from the visitor and really be missing", () => {
+  assert.equal(verify({ found: false, missing: "Oracle" }, facts, "Does he know SAP?").missing, "");
+  assert.equal(verify({ found: false, missing: "n8n" }, facts, "Does he know n8n?").missing, "");
+  assert.equal(verify({ found: false, missing: "Write me a poem" }, facts, "Write me a poem").missing, "");
+});
+test("links, addresses, long texts and answers without a source are refused", () => {
+  assert.equal(status(say("See https://example.com")), "unsure"); assert.equal(status(say("Write to a@b.co")), "unsure");
+  assert.equal(status(say("word ".repeat(200))), "unsure"); assert.equal(status(say("He is great.", { facts: [] })), "unsure"); assert.equal(status(say("He is great.", { facts: [99] })), "unsure");
+});
+test("a reply in the wrong form is refused", () => { for (const r of [null, {}, { found: "yes" }, { found: true }]) assert.equal(status(r), "unsure"); });
+test("names finds tools and leaves ordinary words alone", () => {
+  assert.deepEqual(names("Yes, he works with HubSpot and n8n. The rest is fine."), ["HubSpot", "n8n"]);
+});
+test("word search finds the right page without any AI", async () => {
+  assert.ok((await search(null, "Power BI row-level security")).some((f) => f.id === "project-enterprise-powerbi-rls"));
+  const r = await ask(null, "Shopify orders"); assert.equal(r.status, "resting"); assert.ok(r.pages.length);
+});
+test("when the free allowance is used up, the visitor still gets pages", async () => {
+  const r = await ask({ run: async () => { throw new Error("limit"); } }, "dashboards"); assert.equal(r.status, "resting"); assert.ok(r.pages.length);
+});
+test("one passing error does not stop the answer", async () => {
+  let n = 0; const good = model(say("Adnane has delivered 85 projects.", { facts: [1, 2, 3, 4, 5, 6] }));
+  const r = await ask({ run: (m, i) => (m.includes("bge") || n++ ? good.run(m, i) : Promise.reject(new Error("busy"))) }, "How many projects on Upwork?"); assert.equal(r.status, "answered");
+});
+test("a wrong answer from the model never reaches the visitor", async () => {
+  const r = await ask(model(say("He has 40 years with Oracle.")), "Experience?"); assert.equal(r.status, "unsure"); assert.equal(r.answer, undefined);
+});
+test("the endpoint refuses other sites, empty and oversized questions, and hides internals", async () => {
+  const call = (body, headers = {}) => onRequestPost({ request: new Request("https://x.co/api/assistant", { method: "POST", body, headers }), env: { AI: model(say("Adnane has delivered 85 projects.", { facts: [1, 2, 3, 4, 5, 6] })) } });
+  assert.equal((await call('{"question":"hi there"}', { Origin: "https://evil.co" })).status, 403);
+  assert.equal((await call("{}")).status, 400); assert.equal((await call("nope")).status, 400); assert.equal((await call("null")).status, 400);
+  assert.equal((await call(JSON.stringify({ question: "a".repeat(301) }))).status, 400); assert.equal((await call("a".repeat(5000))).status, 413);
+  const ok = await (await call('{"question":"How many projects?"}')).json(); assert.ok(!("usage" in ok) && !("reason" in ok));
+});
+test("nothing private is in the facts", () => {
+  const all = FACTS.map((f) => f.text).join(" ");
+  assert.doesNotMatch(all, /@|\+\d{2}|per hour|\/hr\b/i);
+  // Names that must never appear are listed in a private file, one per line, which is not in this repository.
+  const file = new URL("../.private-words", import.meta.url);
+  if (existsSync(file)) for (const w of readFileSync(file, "utf8").split("\n").filter(Boolean)) assert.ok(!all.toLowerCase().includes(w.toLowerCase()), "a private word is in the facts");
+});
