@@ -1,40 +1,40 @@
 /* Website assistant. Adds the chat to the page and talks to /api/assistant. No cookies, nothing is stored. */
 (function () {
   const TEXT = {
-    en: { open: "Ask AI",  title: "Adnane's assistant", hello: "What would you like to know about Adnane's work?", ph: "Type or talk", reply: "Ask another question", talk: "Talk", hear: "Listening...", wait: "Writing down your question", stop: "Done", cancel: "Cancel", listen: "Listen", quiet: "Stop", private: "Your voice is turned into text and is not stored.",
+    en: { open: "Ask AI",  title: "Adnane's assistant", hello: "What would you like to know about Adnane's work?", ph: "Type or talk", reply: "Ask another question", talk: "Talk", hear: "Listening...", wait: "Writing down your question", stop: "Done", cancel: "Cancel", listen: "Listen", quiet: "Stop", private: "Your voice is turned into text and is not stored.", mute: "Reading aloud isn't available right now.",
       silent: "I didn't hear a question. Tap the microphone and try again.", blocked: "The microphone is blocked. Allow it in your browser, or type your question.", novoice: "Voice isn't available right now. Please type your question.", send: "Send", close: "Close", fresh: "New chat", big: "Larger window", less: "Smaller window", note: "AI can make mistakes. Conversations are not stored.",
       searching: "Searching this website", reading: "Reading", checking: "Checking the answer against the website", done: (n) => `Read ${n} sources and checked the answer`, looked: (n) => `Read ${n} sources`, own: "Prepared answer from this website, not written by the AI", closest: "The AI isn't available right now. This is the closest prepared answer on this website:",
       missing: (x) => `This website doesn't say anything about ${x}. The quickest way to find out is to ask Adnane, he usually replies within one business day.`, none: "I can't answer that from this website. The quickest way to find out is to ask Adnane, he usually replies within one business day.", unsure: "I'm not sure enough to answer that. These pages may help, or ask Adnane directly.", resting: "The assistant isn't available right now. These pages may help:", slow: "That's a lot of questions at once. Please wait a minute.", long: "Please keep the question under 300 characters.", error: "Something went wrong. Please try again.", contact: "Contact details", upwork: "Upwork profile",
       ready: [
         ["Have you connected Shopify to other tools?", "Yes. For an art store I built five n8n workflows: Shopify orders go into Airtable, the print suppliers' emails are read for status and tracking, and the customer gets the tracking number without anyone copying it.", "Shopify to Supplier Order Pipeline", "#project=shopify-supplier-pipeline"],
         ["Can you build an AI voice agent?", "Yes, and you can hear one. In the Estimate Caller demo a voice agent follows up on an estimate, answers simple questions, refuses a discount and leaves the office a note. It is a demo with a made-up company, not a client project. You can also talk to me: tap the microphone below.", "Estimate Caller", "/demos/estimate-caller/"],
-        ["Which AI agents and demos can I try?", "There are 13 working demos on this site, all with made-up data. Good ones to start with: the HubSpot Lead Desk, where AI reads an enquiry and drafts the reply, Ask Your Numbers, which answers questions about sales data, and the Estimate Caller, a voice agent you can listen to.", "Demos", "#demos"],
+        ["Which AI agents and demos can I try?", "There are 13 working demos on this site, all with made-up data. Good ones to start with: the HubSpot Lead Desk, where AI reads an enquiry and drafts the reply, Ask Your Numbers, which answers questions about sales data, and the Estimate Caller, a voice agent you can listen to.", "Demos", "/demos/"],
         ["How much does a project cost?", "It depends on the scope, so there is no price list here. Projects are hourly or fixed price with milestones. Describe what you need, and I answer in writing with a price.", "Contact", "#contact"],
-        ["Which tools do you work with?", "Mostly n8n, Make, Zapier, Claude and OpenAI for automation and AI, BigQuery, SQL and Python for data, and Looker Studio, Power BI and Tableau for dashboards. I also connect tools like HubSpot, Shopify, Stripe, Airtable and Google Sheets. If your tool has an API or an export, I can work with it.", "Services", "#services"],
+        ["Which tools do you work with?", "Mostly n8n, Make, Zapier, Claude and OpenAI for automation and AI, BigQuery, SQL and Python for data, and Looker Studio, Power BI and Tableau for dashboards. I also connect tools like HubSpot, Shopify, Stripe, Airtable and Google Sheets. If your tool has an API or an export, I can work with it.", "Services", "/#services"],
         ["How much experience do you have?", "On Upwork I have delivered 85 projects and 2,909 hours, with 100% Job Success and the Top Rated Plus badge. The 50 public reviews are there for you to read.", "Upwork", "https://www.upwork.com/freelancers/~011fca57c867ae0152"],
       ] },
-    es: { open: "Pregunta a la IA",  title: "Asistente de Adnane", hello: "¿Qué te gustaría saber del trabajo de Adnane?", ph: "Escribe o habla", reply: "Haz otra pregunta", talk: "Hablar", hear: "Te escucho...", wait: "Escribiendo tu pregunta", stop: "Listo", cancel: "Cancelar", listen: "Escuchar", quiet: "Parar", private: "Tu voz se convierte en texto y no se guarda.",
+    es: { open: "Pregunta a la IA",  title: "Asistente de Adnane", hello: "¿Qué te gustaría saber del trabajo de Adnane?", ph: "Escribe o habla", reply: "Haz otra pregunta", talk: "Hablar", hear: "Te escucho...", wait: "Escribiendo tu pregunta", stop: "Listo", cancel: "Cancelar", listen: "Escuchar", quiet: "Parar", private: "Tu voz se convierte en texto y no se guarda.", mute: "Ahora mismo no puedo leerlo en voz alta.",
       silent: "No he oído ninguna pregunta. Toca el micrófono y prueba otra vez.", blocked: "El micrófono está bloqueado. Permítelo en el navegador o escribe tu pregunta.", novoice: "La voz no está disponible ahora. Escribe tu pregunta, por favor.", send: "Enviar", close: "Cerrar", fresh: "Nueva conversación", big: "Ventana más grande", less: "Ventana más pequeña", note: "La IA puede equivocarse. No se guardan las conversaciones.",
       searching: "Buscando en esta web", reading: "Leyendo", checking: "Comprobando la respuesta con la web", done: (n) => `${n} fuentes leídas y respuesta comprobada`, looked: (n) => `${n} fuentes leídas`, own: "Respuesta preparada de esta web, no la escribió la IA", closest: "La IA no está disponible ahora mismo. Esta es la respuesta preparada más cercana de esta web:",
       missing: (x) => `Esta web no dice nada sobre ${x}. Lo más rápido es preguntarle a Adnane, suele responder en un día laborable.`, none: "No puedo responder a eso con esta web. Lo más rápido es preguntarle a Adnane, suele responder en un día laborable.", unsure: "No estoy lo bastante seguro para responder. Estas páginas pueden ayudar, o pregunta a Adnane directamente.", resting: "El asistente no está disponible ahora mismo. Estas páginas pueden ayudar:", slow: "Son muchas preguntas seguidas. Espera un minuto, por favor.", long: "La pregunta no puede pasar de 300 caracteres.", error: "Algo ha fallado. Inténtalo de nuevo.", contact: "Datos de contacto", upwork: "Perfil de Upwork",
       ready: [
         ["¿Has conectado Shopify con otras herramientas?", "Sí. Para una tienda de arte creé cinco workflows en n8n: los pedidos de Shopify entran en Airtable, se leen los correos de las imprentas para saber el estado y el seguimiento, y el cliente recibe el número de envío sin que nadie lo copie.", "Shopify to Supplier Order Pipeline", "#project=shopify-supplier-pipeline"],
         ["¿Puedes crear un agente de voz con IA?", "Sí, y puedes escuchar uno. En la demo de llamadas de seguimiento, un agente de voz llama por un presupuesto, contesta lo sencillo, no concede descuentos y deja una nota a la oficina. Es una demo en inglés con una empresa inventada, no un proyecto de cliente. También puedes hablar conmigo: toca el micrófono de abajo.", "Estimate Caller", "/demos/estimate-caller/"],
-        ["¿Qué agentes de IA y demos puedo probar?", "En esta web hay 13 demos que funcionan, todas con datos inventados. Para empezar: HubSpot Lead Desk, donde la IA lee una consulta y prepara la respuesta, Ask Your Numbers, que contesta preguntas sobre ventas, y Estimate Caller, un agente de voz que puedes escuchar.", "Demos", "#demos"],
+        ["¿Qué agentes de IA y demos puedo probar?", "En esta web hay 13 demos que funcionan, todas con datos inventados. Para empezar: HubSpot Lead Desk, donde la IA lee una consulta y prepara la respuesta, Ask Your Numbers, que contesta preguntas sobre ventas, y Estimate Caller, un agente de voz que puedes escuchar.", "Demos", "/demos/"],
         ["¿Cuánto cuesta un proyecto?", "Depende del alcance, así que aquí no hay lista de precios. Trabajo por horas o a precio fijo con hitos. Cuéntame qué necesitas y te respondo por escrito con un precio.", "Contact", "#contact"],
-        ["¿Con qué herramientas trabajas?", "Sobre todo n8n, Make, Zapier, Claude y OpenAI para automatización e IA, BigQuery, SQL y Python para datos, y Looker Studio, Power BI y Tableau para dashboards. También conecto HubSpot, Shopify, Stripe, Airtable o Google Sheets. Si tu herramienta tiene API o exportación, puedo trabajar con ella.", "Services", "#services"],
+        ["¿Con qué herramientas trabajas?", "Sobre todo n8n, Make, Zapier, Claude y OpenAI para automatización e IA, BigQuery, SQL y Python para datos, y Looker Studio, Power BI y Tableau para dashboards. También conecto HubSpot, Shopify, Stripe, Airtable o Google Sheets. Si tu herramienta tiene API o exportación, puedo trabajar con ella.", "Services", "/#services"],
         ["¿Cuánta experiencia tienes?", "En Upwork he entregado 85 proyectos y 2.909 horas, con un 100% de Job Success y la insignia Top Rated Plus. Hay 50 reseñas públicas que puedes leer.", "Upwork", "https://www.upwork.com/freelancers/~011fca57c867ae0152"],
       ] },
-    fr: { open: "Demander à l'IA",  title: "L'assistant d'Adnane", hello: "Que voulez-vous savoir sur le travail d'Adnane ?", ph: "Écrivez ou parlez", reply: "Posez une autre question", talk: "Parler", hear: "Je vous écoute...", wait: "J'écris votre question", stop: "Terminé", cancel: "Annuler", listen: "Écouter", quiet: "Arrêter", private: "Votre voix est transformée en texte et n'est pas conservée.",
+    fr: { open: "Demander à l'IA",  title: "L'assistant d'Adnane", hello: "Que voulez-vous savoir sur le travail d'Adnane ?", ph: "Écrivez ou parlez", reply: "Posez une autre question", talk: "Parler", hear: "Je vous écoute...", wait: "J'écris votre question", stop: "Terminé", cancel: "Annuler", listen: "Écouter", quiet: "Arrêter", private: "Votre voix est transformée en texte et n'est pas conservée.", mute: "La lecture à voix haute n'est pas disponible pour le moment.",
       silent: "Je n'ai pas entendu de question. Touchez le micro et réessayez.", blocked: "Le micro est bloqué. Autorisez-le dans le navigateur, ou écrivez votre question.", novoice: "La voix n'est pas disponible pour le moment. Écrivez votre question.", send: "Envoyer", close: "Fermer", fresh: "Nouvelle conversation", big: "Agrandir la fenêtre", less: "Réduire la fenêtre", note: "L'IA peut se tromper. Les conversations ne sont pas conservées.",
       searching: "Recherche sur ce site", reading: "Lecture de", checking: "Vérification de la réponse avec le site", done: (n) => `${n} sources lues et réponse vérifiée`, looked: (n) => `${n} sources lues`, own: "Réponse préparée de ce site, pas écrite par l'IA", closest: "L'IA n'est pas disponible pour le moment. Voici la réponse préparée la plus proche sur ce site :",
       missing: (x) => `Ce site ne dit rien sur ${x}. Le plus rapide est de demander à Adnane, il répond en général sous un jour ouvré.`, none: "Je ne peux pas répondre à cela à partir de ce site. Le plus rapide est de demander à Adnane, il répond en général sous un jour ouvré.", unsure: "Je ne suis pas assez sûr pour répondre. Ces pages peuvent aider, ou demandez directement à Adnane.", resting: "L'assistant n'est pas disponible pour le moment. Ces pages peuvent aider :", slow: "Cela fait beaucoup de questions d'un coup. Attendez une minute, s'il vous plaît.", long: "La question ne peut pas dépasser 300 caractères.", error: "Un problème est survenu. Réessayez.", contact: "Coordonnées", upwork: "Profil Upwork",
       ready: [
         ["Avez-vous déjà connecté Shopify à d'autres outils ?", "Oui. Pour une boutique d'art, j'ai créé cinq workflows n8n : les commandes Shopify arrivent dans Airtable, les e-mails des imprimeurs sont lus pour connaître l'état et le suivi, et le client reçoit son numéro de suivi sans que personne ne le recopie.", "Shopify to Supplier Order Pipeline", "#project=shopify-supplier-pipeline"],
         ["Pouvez-vous créer un agent vocal IA ?", "Oui, et vous pouvez en écouter un. Dans la démo d'appels de relance, un agent vocal relance un client sur un devis, répond aux questions simples, refuse une remise et laisse une note au bureau. C'est une démo en anglais avec une entreprise inventée, pas un projet client. Vous pouvez aussi me parler : touchez le micro ci-dessous.", "Estimate Caller", "/demos/estimate-caller/"],
-        ["Quels agents IA et démos puis-je essayer ?", "Ce site propose 13 démos qui fonctionnent, toutes avec des données inventées. Pour commencer : HubSpot Lead Desk, où l'IA lit une demande et prépare la réponse, Ask Your Numbers, qui répond à des questions sur les ventes, et Estimate Caller, un agent vocal à écouter.", "Demos", "#demos"],
+        ["Quels agents IA et démos puis-je essayer ?", "Ce site propose 13 démos qui fonctionnent, toutes avec des données inventées. Pour commencer : HubSpot Lead Desk, où l'IA lit une demande et prépare la réponse, Ask Your Numbers, qui répond à des questions sur les ventes, et Estimate Caller, un agent vocal à écouter.", "Demos", "/demos/"],
         ["Combien coûte un projet ?", "Cela dépend du périmètre, il n'y a donc pas de tarifs ici. Je travaille à l'heure ou au forfait par jalons. Décrivez votre besoin et je vous réponds par écrit avec un prix.", "Contact", "#contact"],
-        ["Avec quels outils travaillez-vous ?", "Surtout n8n, Make, Zapier, Claude et OpenAI pour l'automatisation et l'IA, BigQuery, SQL et Python pour les données, et Looker Studio, Power BI et Tableau pour les tableaux de bord. Je connecte aussi HubSpot, Shopify, Stripe, Airtable ou Google Sheets. Si votre outil a une API ou un export, je peux travailler avec.", "Services", "#services"],
+        ["Avec quels outils travaillez-vous ?", "Surtout n8n, Make, Zapier, Claude et OpenAI pour l'automatisation et l'IA, BigQuery, SQL et Python pour les données, et Looker Studio, Power BI et Tableau pour les tableaux de bord. Je connecte aussi HubSpot, Shopify, Stripe, Airtable ou Google Sheets. Si votre outil a une API ou un export, je peux travailler avec.", "Services", "/#services"],
         ["Quelle est votre expérience ?", "Sur Upwork, j'ai livré 85 projets et 2 909 heures, avec 100 % de Job Success et le badge Top Rated Plus. Les 50 avis publics sont consultables.", "Upwork", "https://www.upwork.com/freelancers/~011fca57c867ae0152"],
       ] },
   };
@@ -63,7 +63,7 @@
 
   /* Ready answers: the FAQ of the page plus the ones above. They need no AI, so they always work. */
   function ready() {
-    const faq = (window.I18N?.[lang()]?.["faq.items"] || []).map((f) => [f.q, f.a, "FAQ", "#faq"]);
+    const faq = (window.I18N?.[lang()]?.["faq.items"] || []).map((f) => [f.q, f.a, "FAQ", "/about#faq"]);
     return [...T().ready, ...faq];
   }
   const words = (s) => [...new Set((s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]{3,}/g) || []).map((w) => w.slice(0, 5)))];
@@ -101,12 +101,12 @@
     text.split(/(\s+)/).forEach((w) => { if (!w.trim()) return p.append(w); const s = el("span", "ask__w", w); s.style.animationDelay = Math.min(n++ * 28, 2600) + "ms"; p.append(s); });
     turn.append(p); return Math.min(n * 28, 2600);
   }
-  const anchor = ({ title, link }) => { const a = el("a", "", title); a.href = link; if (/^https:/.test(link)) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => { if (link[0] === "#" && (small.matches || box.classList.contains("is-big"))) toggle(false); }); return a; };
+  const anchor = ({ title, link }) => { const a = el("a", "", title); a.href = link; if (/^https:/.test(link)) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => { if (link.includes("#") && (small.matches || box.classList.contains("is-big"))) toggle(false); }); return a; };
   function finish(turn, wait, links = [], footer = "") {
     const end = el("div", "ask__end"); end.style.animationDelay = wait + "ms";
     if (footer) end.append(el("p", "ask__own", footer));
-    const row = el("div", "ask__links"), text = [...turn.querySelectorAll(".ask__text")].map((p) => p.textContent).join(" ");
-    if (CAN_SPEAK) row.append(speaker(text)); end.append(row);
+    const row = el("div", "ask__links");
+    if (CAN_SPEAK) row.append(speaker()); end.append(row);
     if (links.length) { links.forEach((l) => { const a = anchor(l); a.insertAdjacentHTML("beforeend", icon('<path d="M7 17 17 7M9 7h8v8"/>')); row.append(a); }); }
     // two more questions with a ready answer, so the next step costs nothing
     const list = ready(), left = list.map((r, i) => i).filter((i) => !asked.has(list[i][0]) && i > 1), from = asked.size * 3 % Math.max(1, left.length);
@@ -152,17 +152,42 @@
     else if (r.status === "answered") { finish(turn, write(turn, r.answer), r.pages); earlier = q; }
     else if (r.status === "not_found") finish(turn, write(turn, r.missing ? t.missing(r.missing) : t.none), ways);
     else finish(turn, write(turn, t[r.status] || t.error), r.pages.concat(ways.slice(0, 1)));
-    busy = false; grow(); if (spoken) turn.querySelector(".ask__say")?.click(); else if (!small.matches) input.focus({ preventScroll: true });
+    busy = false; grow(); if (spoken && CAN_SPEAK) say(turn.querySelector(".ask__say"), spokenText(turn), true); else if (!small.matches) input.focus({ preventScroll: true });
   }
 
-  /* Speaking the answer: the voice of the visitor's own device, so it costs nothing. */
-  const CAN_SPEAK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  let saying = null, heard = "";
-  function hush() { if (CAN_SPEAK) speechSynthesis.cancel(); if (saying) { saying.classList.remove("is-on"); saying.querySelector("span").textContent = T().listen; saying = null; } }
-  function voice(code) {
-    const list = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(code)), home = { en: "en-us", es: "es-es", fr: "fr-fr" }[code];
-    const score = (v) => (/natural|premium|enhanced|google/i.test(v.name) ? 4 : /siri|samantha|daniel|m[oó]nica|jorge|thomas|am[eé]lie|audrey/i.test(v.name) ? 2 : 0) + (v.lang.toLowerCase().replace("_", "-") === home ? 1 : 0);
-    const best = list.sort((a, b) => score(b) - score(a))[0]; return best && score(best) > 1 ? best : null;
+  /* Speaking the answer: /api/speak turns the text into a natural voice. The first sentence and the rest are made at the same time, so it starts sooner. */
+  const CAN_SPEAK = !!(window.Audio && window.URL?.createObjectURL);
+  const player = CAN_SPEAK ? new Audio() : null, clips = new Map(); let saying = null, heard = "", unlocked = false;
+  // Phones only allow sound from a player that was started by a tap, so the tap plays a moment of silence.
+  function unlock() { if (!CAN_SPEAK || unlocked) return; unlocked = true; player.src = URL.createObjectURL(new Blob([pcm(new Float32Array(160))], { type: "audio/wav" })); player.play().catch(() => { unlocked = false; }); }
+  function hush() { if (player && saying) { player.pause(); player.onended = player.onerror = null; } if (saying) { saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; } }
+  function clip(text, code) {
+    const id = code + text;
+    if (!clips.has(id)) clips.set(id, fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }), signal: AbortSignal.timeout(20000) }).then(async (r) => { if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }).catch((e) => { clips.delete(id); throw e; }));
+    return clips.get(id);
+  }
+  // One short first piece, then pieces of at most 500 characters (the server takes 600), cut between sentences.
+  function split(text) {
+    const out = []; let max = 25;
+    for (const s of text.match(/[^.!?]+[.!?]+(?=\s|$)\s*|.+$/g) || [text]) for (const t of s.match(/.{1,500}(\s|$)|.{1,500}/g) || []) {
+      const last = out.length - 1; if (last >= 0 && (out[last].length < max || (last > 0 && out[last].length + t.length <= 500))) out[last] += t; else out.push(t);
+      if (out.length > 1) max = 0;
+    }
+    return out.map((t) => t.trim()).filter(Boolean);
+  }
+  async function say(b, text, asked) {
+    const on = saying === b; hush(); if (on) return; unlock(); note();
+    const code = tongue(text), pieces = split(text);
+    saying = b; b.classList.add("is-on", "is-wait"); b.querySelector("span").textContent = T().quiet;
+    const files = pieces.map((t) => clip(t, code)); files.forEach((f) => f.catch(() => {}));
+    try {
+      for (const f of files) {
+        const url = await f; if (saying !== b) return;
+        b.classList.remove("is-wait"); player.src = url;
+        await new Promise((ok, no) => { player.onended = ok; player.onerror = no; player.play().catch(no); }); if (saying !== b) return;
+      }
+      hush();
+    } catch (e) { if (saying !== b) return; hush(); if (!asked) note(T().mute); }
   }
   // The language of the text itself, because a Spanish question on the English page gets a Spanish answer.
   function tongue(text) {
@@ -170,16 +195,11 @@
     const c = { en: n(/\b(the|and|is|this|with|can|you|has|for|to|of)\b/g), es: n(/[¿¡ñ]|\b(el|los|las|y|con|una|para|puede|esta|del|que)\b/g), fr: n(/[çœ]|\b(le|les|et|avec|une|pour|peut|cette|des|du|est|vous)\b/g) };
     const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return c[top] > 1 ? top : heard || lang();
   }
-  function speaker(text) {
-    const b = el("button", "ask__say"); b.type = "button"; b.innerHTML = icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/>', 1.9) + "<span></span>"; b.querySelector("span").textContent = T().listen;
-    b.onclick = () => {
-      const on = saying === b; hush(); if (on) return;
-      const code = tongue(text), v = voice(code), parts = text.match(/[^.!?]+[.!?]*\s*/g) || [text]; // short parts, some browsers stop in long ones
-      saying = b; b.classList.add("is-on"); b.querySelector("span").textContent = T().quiet;
-      parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = v ? v.lang : { en: "en-US", es: "es-ES", fr: "fr-FR" }[code]; if (v) u.voice = v; if (i === parts.length - 1) u.onend = () => { if (saying === b) hush(); }; u.onerror = () => { if (saying === b) hush(); }; speechSynthesis.speak(u); });
-    };
-    return b;
+  function speaker() {
+    const b = el("button", "ask__say"); b.type = "button"; b.innerHTML = icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/>', 1.9) + "<span></span>"; b.querySelector("span").textContent = T().listen; return b;
   }
+  const spokenText = (turn) => [...turn.querySelectorAll(".ask__text")].map((p) => p.textContent).join(" ").slice(0, 900);
+  log.addEventListener("click", (e) => { const b = e.target.closest(".ask__say"); if (b) say(b, spokenText(b.closest(".ask__turn"))); });
 
   /* Listening: records until the visitor stops talking, at most 15 seconds, and sends a small WAV file to /api/voice. */
   let take = null;
@@ -188,7 +208,7 @@
   function drop() { const t = take; if (!t) return; take = null; t.end(); face(false); }
   async function record() {
     if (busy || take) return; hush(); note();
-    if (CAN_SPEAK) speechSynthesis.speak(new SpeechSynthesisUtterance("")); // phones only allow speech after a tap
+    unlock();
     const me = take = { live: true, end() { me.live = false; clearInterval(me.timer); if (me.rec?.state === "recording") me.rec.stop(); me.stream?.getTracks().forEach((t) => t.stop()); if (me.ctx?.state !== "closed") me.ctx?.close(); } };
     try { me.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { if (take === me) take = null; return note(T().blocked); }
     if (take !== me) return me.end();
@@ -215,7 +235,10 @@
   async function wav(blob) {
     const ctx = new AudioContext(), sound = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
     const off = new OfflineAudioContext(1, Math.ceil(Math.min(sound.duration, 15.8) * 16000), 16000), src = off.createBufferSource(); src.buffer = sound; src.connect(off.destination); src.start();
-    const x = (await off.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + x.length * 2)), put = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    return pcm((await off.startRendering()).getChannelData(0));
+  }
+  function pcm(x) {
+    const v = new DataView(new ArrayBuffer(44 + x.length * 2)), put = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
     put(0, "RIFF"); v.setUint32(4, 36 + x.length * 2, true); put(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, "data"); v.setUint32(40, x.length * 2, true);
     x.forEach((a, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, a)) * 32767, true)); return v.buffer;
   }
@@ -225,9 +248,18 @@
     root.classList.toggle("is-open", open); opener.setAttribute("aria-expanded", String(open)); document.documentElement.classList.toggle("ask-full", open && small.matches);
     if (open) { labels(); grow(); if (!small.matches) input.focus({ preventScroll: true }); else $("[data-do=close]").focus({ preventScroll: true }); } else opener.focus({ preventScroll: true });
   }
+  /* The conversation stays in this browser tab while the visitor moves between the pages of the site. */
+  function keep() { try { if (asked.size && !busy) sessionStorage.setItem("ask", JSON.stringify({ html: log.innerHTML, earlier, asked: [...asked], lang: lang() })); else if (!asked.size) sessionStorage.removeItem("ask"); } catch (e) { /* private window */ } }
+  function back() {
+    try {
+      const old = JSON.parse(sessionStorage.getItem("ask") || "null"); if (!old) return;
+      log.innerHTML = old.html; log.querySelectorAll(".ask__next, .ask__step").forEach((e) => e.remove()); log.querySelectorAll(".ask__w, .ask__end").forEach((e) => { e.style.animation = "none"; e.style.opacity = 1; }); log.querySelectorAll(".ask__say").forEach((e) => e.classList.remove("is-on", "is-wait"));
+      earlier = old.earlier; asked = new Set(old.asked); root.classList.add("is-chat");
+    } catch (e) { /* starts empty */ }
+  }
   opener.onclick = () => toggle(true); $("[data-do=close]").onclick = () => toggle(false); $("[data-do=fresh]").onclick = fresh;
   talk.onclick = record; $("[data-do=stop]").onclick = () => take?.stop?.(); $("[data-do=cancel]").onclick = () => { drop(); note(); talk.focus({ preventScroll: true }); };
-  addEventListener("pagehide", () => { hush(); drop(); }); if (CAN_SPEAK) speechSynthesis.getVoices(); // the first call only starts loading them
+  addEventListener("pagehide", () => { hush(); drop(); keep(); });
   $("[data-do=size]").onclick = () => { box.classList.toggle("is-big"); labels(); };
   $("form").onsubmit = (e) => { e.preventDefault(); submit(input.value); }; input.oninput = grow;
   $("form").onclick = (e) => { if (e.target === e.currentTarget) input.focus(); };
@@ -236,5 +268,5 @@
   document.addEventListener("click", (e) => { if (e.target.closest("[data-ask]")) { e.preventDefault(); toggle(true); } });
   new MutationObserver(labels).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   small.addEventListener("change", labels);
-  document.body.append(root); labels(); grow();
+  document.body.append(root); back(); labels(); grow();
 })();

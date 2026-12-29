@@ -14,7 +14,7 @@ While it works, the window shows which parts of the site it is reading. Afterwar
 1. The visitor taps the microphone and asks. The recording stops by itself after a short silence, or after 15 seconds.
 2. Whisper on Cloudflare writes the question down. The visitor sees that text, so a misheard word is easy to spot.
 3. The question takes the same path as a typed one, with the same checks.
-4. The browser reads the answer aloud with the voice of the visitor's own device. That costs nothing, and the sound differs from device to device.
+4. The answer can be read aloud in a natural voice (Deepgram Aura-2). With a `DEEPGRAM_API_KEY` the text goes to Deepgram, without one to the same voices on Cloudflare Workers AI, which has English and Spanish but no French. Each clip is cached for 30 days, and each visitor has a limit.
 
 A typed question gets a silent answer with a Listen button. The recording is turned into text and not stored.
 
@@ -26,7 +26,7 @@ A typed question gets a silent answer with a Listen button. The recording is tur
 If a check fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 25 checks without any AI.
+52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 29 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.

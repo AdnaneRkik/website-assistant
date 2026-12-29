@@ -45,7 +45,7 @@
 .ask__form [data-do=cancel] { background: var(--bg-2, #E9EEF6); color: var(--ink-soft, #3F4F67); } .ask__form [data-do=cancel]:hover { background: #DCE4EE; }
 .ask__note.is-message { color: var(--ink, #0D2137); font-size: .84rem; }
 .ask .ask__say { display: inline-flex; align-items: center; gap: 7px; font-size: .87rem; font-weight: 500; color: var(--ink, #0D2137); border: 1px solid transparent; border-radius: 11px; padding: 7px 12px 7px 10px; background: var(--bg-2, #E9EEF6); cursor: pointer; } .ask .ask__say:hover { background: #DCE4EE; } .ask .ask__say svg { width: 17px; height: 17px; color: var(--accent, #507194); }
-.ask .ask__say.is-on { background: var(--accent, #507194); color: #fff; } .ask .ask__say.is-on svg { color: #fff; }
+.ask .ask__say.is-on { background: var(--accent, #507194); color: #fff; } .ask .ask__say.is-on svg { color: #fff; } .ask .ask__say.is-wait svg { animation: ask-wait 1s ease-in-out infinite; } @keyframes ask-wait { 50% { opacity: .25; } }
 .ask__ideas { display: grid; gap: 2px; margin: 14px 16px auto; }
 .ask__ideas button { text-align: left; border: 0; border-radius: 12px; background: none; padding: 10px 18px; font-size: .94rem; line-height: 1.4; color: var(--ink-soft, #3F4F67); cursor: pointer; }
 .ask__ideas button:hover { background: var(--bg, #F5F7FA); color: var(--ink, #0D2137); }
