@@ -17,14 +17,14 @@
   root.innerHTML = `<button type="button" class="ask__open" aria-expanded="false" aria-controls="ask-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z"/></svg><span></span></button>
     <div class="ask__box" id="ask-box" role="dialog" aria-labelledby="ask-title" data-lenis-prevent><div class="ask__head"><div><strong id="ask-title"></strong><span></span></div><button type="button" class="ask__close">✕</button></div>
     <div class="ask__log" role="log" aria-live="polite"></div>
-    <form class="ask__form"><textarea rows="1" maxlength="300"></textarea><button type="submit"></button></form><p class="ask__note"></p></div>`;
+    <form class="ask__form"><div class="ask__field"><textarea rows="1" maxlength="300"></textarea><button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></button></div></form><p class="ask__note"></p></div>`;
   const $ = (s) => root.querySelector(s), log = $(".ask__log"), input = $("textarea"), send = $(".ask__form button"), opener = $(".ask__open");
   let earlier = "", busy = false, started = false;
 
   function labels() {
     const t = T();
     $(".ask__open span").textContent = small.matches ? t.short : t.open; opener.setAttribute("aria-label", t.open); $("#ask-title").textContent = t.title; $(".ask__head span").textContent = t.sub; $(".ask__note").textContent = t.note;
-    send.textContent = t.send; input.placeholder = t.ph; input.setAttribute("aria-label", t.ph); $(".ask__close").setAttribute("aria-label", t.close);
+    send.setAttribute("aria-label", t.send); send.title = t.send; input.placeholder = t.ph; input.setAttribute("aria-label", t.ph); $(".ask__close").setAttribute("aria-label", t.close);
     if (!started) { log.textContent = ""; say(t.hello); const box = el("div", "ask__ideas"); t.ideas.forEach((q, i) => { const b = el("button", "", q); b.type = "button"; b.onclick = () => prepared(i); box.append(b); }); log.append(box); }
   }
   function say(text, links = [], me = false) {
