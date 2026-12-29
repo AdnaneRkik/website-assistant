@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { ask, language, names, search, verify } from "../functions/_lib/assistant/core.js";
+import { ask, language, names, search, soFar, verify } from "../functions/_lib/assistant/core.js";
 import { FACTS } from "../functions/_lib/assistant/facts-data.js";
 import { onRequestPost } from "../functions/api/assistant.js";
 
@@ -71,11 +71,11 @@ test("nothing private is in the facts", () => {
 });
 
 test("the chat window gets each step as it happens, then the checked answer", async () => {
-  const AI = model(say("Adnane has delivered 85 projects on Upwork.", { facts: [1, 2, 3, 4, 5, 6] }));
+  const AI = model({ found: true, missing: "", facts: [1, 2, 3, 4, 5, 6], answer: "Adnane has delivered 85 projects on Upwork." });
   const request = new Request("https://site.test/api/assistant", { method: "POST", headers: { Accept: "application/x-ndjson" }, body: JSON.stringify({ question: "How many projects on Upwork?" }) });
   const lines = (await (await onRequestPost({ request, env: { AI } })).text()).trim().split("\n").map((l) => JSON.parse(l));
-  assert.deepEqual(lines.map((l) => l.step || l.status), ["reading", "checking", "answered"]);
-  assert.ok(lines[0].read.length > 2 && lines[0].read.every((p) => p.title && p.link && !p.text)); assert.equal(lines[2].usage, undefined);
+  assert.deepEqual(lines.map((l) => l.step || l.status), ["reading", "checking", "say", "answered"]); assert.equal(lines[2].text, lines[3].answer);
+  assert.ok(lines[0].read.length > 2 && lines[0].read.every((p) => p.title && p.link && !p.text)); assert.equal(lines[3].usage, undefined);
 });
 test("without AI the window is told so in one line", async () => {
   const request = new Request("https://site.test/api/assistant", { method: "POST", headers: { Accept: "application/x-ndjson" }, body: JSON.stringify({ question: "How many projects?" }) });
@@ -107,4 +107,23 @@ test("a remark the AI recognises is not answered as a failed search, a question 
   assert.equal(verify(r, [], "I like how the payout demo explains each line").status, "chat");
   assert.equal(verify(r, [], "What is the capital of Australia?").status, "not_found");
   assert.equal(verify({ ...r, remark: "yes" }, [], "I like it").status, "not_found");
+});
+
+// The model's reply as a stream, cut into pieces of a few letters.
+const stream = (text, size = 7) => ({ run: async (m) => (m.includes("bge") ? { data: [FACTS[0].vector] } : new Response(text.match(new RegExp(`[\\s\\S]{1,${size}}`, "g")).map((t) => `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`).join("") + "data: [DONE]\n\n").body) });
+const reply = (answer, more = {}) => JSON.stringify({ found: true, missing: "", facts: [1, 2, 3, 4, 5, 6], answer, ...more });
+const steps = async (ai, q = "How many projects on Upwork?") => { const said = []; const r = await ask(ai, q, "", (s) => { if (s.step === "say") said.push(s.text); }); return { r, said }; };
+test("each sentence is sent as soon as it is complete and checked", async () => {
+  const { r, said } = await steps(stream("```json\n" + reply("Yes, Adnane has \"85\" projects. All of them are on Upwork.") + "\n```"));
+  assert.deepEqual(said, ['Yes, Adnane has "85" projects.', "All of them are on Upwork."]); assert.equal(r.status, "answered"); assert.equal(r.answer, said.join(" "));
+});
+test("a sentence with an invented number or name ends the answer before it", async () => {
+  for (const bad of ["He has 40 years of experience.", "He also works with Oracle."]) { const { r, said } = await steps(stream(reply(`Adnane has 85 projects. ${bad} He is based in Madrid.`))); assert.deepEqual(said, ["Adnane has 85 projects."]); assert.equal(r.answer, said[0]); assert.ok(r.pages.length); }
+});
+test("nothing is shown early when the first sentence is wrong, nothing was found or no source is named", async () => {
+  for (const t of [reply("He has 40 years with Oracle. He is based in Madrid."), reply("Adnane has 85 projects. ", { found: false }), reply("Adnane has 85 projects. ", { facts: [] })]) { const { r, said } = await steps(stream(t)); assert.deepEqual(said, []); assert.notEqual(r.status, "answered"); }
+});
+test("half a sentence waits, and a cut stream keeps what was checked", async () => {
+  const f = FACTS.slice(0, 2), q = "Who?"; assert.deepEqual(soFar('{"found":true,"missing":"","facts":[1],"answer":"Adnane is a freelan', f, q), []); assert.deepEqual(soFar('{"found":true,"missing":"","facts":[1],"answer":"Adnane is a freelancer. He \\u00', f, q), ["Adnane is a freelancer."]);
+  const { r, said } = await steps(stream(reply("Adnane has 85 projects. All of them are on Upwork.").slice(0, 95))); assert.deepEqual(said, ["Adnane has 85 projects."]); assert.equal(r.answer, said[0]);
 });

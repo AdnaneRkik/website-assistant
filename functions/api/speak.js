@@ -16,7 +16,7 @@ export async function onRequestPost({ request, env }) {
   const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`2 ${VOICES[lang]} ${text}`)))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const key = new Request(`https://speak.internal/${lang}/${hash}`), kept = await store?.match(key);
   if (kept) return sound(kept.body);
-  if (await overLimit(request, "speak", 16, 60)) return json({ error: "slow" }, 429);
+  if (await overLimit(request, "speak", 30, 150)) return json({ error: "slow" }, 429);
   // Without a Deepgram key the voice shares the free allowance with the chat, so each visitor gets a few answers a day.
   const quiet = !env.DEEPGRAM_API_KEY && await overLimit(request, "speak-free", 8, 10);
   const r = quiet ? null : await speak(env, text, lang);

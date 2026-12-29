@@ -6,6 +6,7 @@ export function restAi() {
   return {
     async run(model, input) {
       const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${model}`, { method: "POST", headers: { Authorization: `Bearer ${CF_TOKEN}` }, body: JSON.stringify(input), signal: AbortSignal.timeout(40000) });
+      if (input.stream && r.ok) return r.body;
       const j = await r.json();
       if (!j.success) throw new Error(JSON.stringify(j.errors));
       return j.result;

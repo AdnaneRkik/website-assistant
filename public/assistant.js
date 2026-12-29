@@ -1,10 +1,10 @@
 /* Website assistant. Adds the chat to the page and talks to /api/assistant. No cookies, nothing is stored. */
 (function () {
   const TEXT = {
-    en: { open: "Ask AI",  title: "Adnane's assistant", hello: "What would you like to know about Adnane's work?", ph: "Type or talk", reply: "Ask another question", talk: "Talk", hear: "Listening...", wait: "Writing down your question", stop: "Done", cancel: "Cancel", listen: "Listen", quiet: "Stop", private: "Your voice is turned into text and is not stored.", mute: "Reading aloud isn't available right now.",
+    en: { open: "Ask AI",  title: "Adnane's assistant", hello: "What would you like to know about Adnane's work?", ph: "Type or talk", reply: "Ask another question", talk: "Talk", hear: "Listening...", wait: "Writing down your question", stop: "Done", cancel: "Cancel", listen: "Listen", quiet: "Stop", private: "Your voice is turned into text and is not stored.", mute: "Reading aloud isn't available right now.", moment: ["Sure, let me have a look.", "Okay, one moment please.", "Let me check that for you."],
       silent: "I didn't hear a question. Tap the microphone and try again.", blocked: "The microphone is blocked. Allow it in your browser, or type your question.", novoice: "Voice isn't available right now. Please type your question.", send: "Send", close: "Close", fresh: "New chat", big: "Larger window", less: "Smaller window", note: "AI can make mistakes. Conversations are not stored.",
       searching: "Searching this website", reading: "Reading", checking: "Checking the answer against the website", done: (n) => `Read ${n} sources and checked the answer`, looked: (n) => `Read ${n} sources`, own: "Prepared answer from this website, not written by the AI", closest: "The AI isn't available right now. This is the closest prepared answer on this website:",
-      missing: (x) => `This website doesn't say anything about ${x}. The quickest way to find out is to ask Adnane, he usually replies within one business day.`, none: "I can't answer that from this website. The quickest way to find out is to ask Adnane, he usually replies within one business day.", unsure: "I'm not sure enough to answer that. These pages may help, or ask Adnane directly.", resting: "The assistant isn't available right now. These pages may help:", slow: "That's a lot of questions at once. Please wait a minute.", long: "Please keep the question under 300 characters.", error: "Something went wrong. Please try again.",
+      missing: (x) => `I couldn't find anything about ${x} on this website. The quickest way to find out is to ask Adnane, he usually replies within one business day.`, none: "I'm sorry, I couldn't find that on this website. The quickest way to find out is to ask Adnane, he usually replies within one business day.", unsure: "Good question, but I'm not sure enough to answer it. These pages may help, or ask Adnane directly.", resting: "The assistant isn't available right now. These pages may help:", slow: "That's a lot of questions at once. Please wait a minute.", long: "Please keep the question under 300 characters.", error: "Something went wrong. Please try again.",
       chat: { thanks: "You're welcome! If you have a task in mind, describe it, and I'll look for something similar Adnane has built.", praise: "Glad you like it! If you have a task in mind, describe it, and I'll look for something similar Adnane has built.", hello: "Hello! Ask me what Adnane builds, which tools he works with, or how a project starts.", bye: "Goodbye, and thanks for stopping by. If you need Adnane later, his contact details are at the bottom of the page." }, contact: "Contact details", upwork: "Upwork profile",
       ready: [
         ["Have you connected Shopify to other tools?", "Yes. For an art store I built five n8n workflows: Shopify orders go into Airtable, the print suppliers' emails are read for status and tracking, and the customer gets the tracking number without anyone copying it.", "Shopify to Supplier Order Pipeline", "#project=shopify-supplier-pipeline"],
@@ -14,10 +14,10 @@
         ["Which tools do you work with?", "Mostly n8n, Make, Zapier, Claude and OpenAI for automation and AI, BigQuery, SQL and Python for data, and Looker Studio, Power BI and Tableau for dashboards. I also connect tools like HubSpot, Shopify, Stripe, Airtable and Google Sheets. If your tool has an API or an export, I can work with it.", "Services", "/#services"],
         ["How much experience do you have?", "On Upwork I have delivered 85 projects and 2,909 hours, with 100% Job Success and the Top Rated Plus badge. The 50 public reviews are there for you to read.", "Upwork", "https://www.upwork.com/freelancers/~011fca57c867ae0152"],
       ] },
-    es: { open: "Pregunta a la IA",  title: "Asistente de Adnane", hello: "¿Qué te gustaría saber del trabajo de Adnane?", ph: "Escribe o habla", reply: "Haz otra pregunta", talk: "Hablar", hear: "Te escucho...", wait: "Escribiendo tu pregunta", stop: "Listo", cancel: "Cancelar", listen: "Escuchar", quiet: "Parar", private: "Tu voz se convierte en texto y no se guarda.", mute: "Ahora mismo no puedo leerlo en voz alta.",
+    es: { open: "Pregunta a la IA",  title: "Asistente de Adnane", hello: "¿Qué te gustaría saber del trabajo de Adnane?", ph: "Escribe o habla", reply: "Haz otra pregunta", talk: "Hablar", hear: "Te escucho...", wait: "Escribiendo tu pregunta", stop: "Listo", cancel: "Cancelar", listen: "Escuchar", quiet: "Parar", private: "Tu voz se convierte en texto y no se guarda.", mute: "Ahora mismo no puedo leerlo en voz alta.", moment: ["Claro, déjame mirar.", "Vale, un momento, por favor.", "Ahora mismo lo miro."],
       silent: "No he oído ninguna pregunta. Toca el micrófono y prueba otra vez.", blocked: "El micrófono está bloqueado. Permítelo en el navegador o escribe tu pregunta.", novoice: "La voz no está disponible ahora. Escribe tu pregunta, por favor.", send: "Enviar", close: "Cerrar", fresh: "Nueva conversación", big: "Ventana más grande", less: "Ventana más pequeña", note: "La IA puede equivocarse. No se guardan las conversaciones.",
       searching: "Buscando en esta web", reading: "Leyendo", checking: "Comprobando la respuesta con la web", done: (n) => `${n} fuentes leídas y respuesta comprobada`, looked: (n) => `${n} fuentes leídas`, own: "Respuesta preparada de esta web, no la escribió la IA", closest: "La IA no está disponible ahora mismo. Esta es la respuesta preparada más cercana de esta web:",
-      missing: (x) => `Esta web no dice nada sobre ${x}. Lo más rápido es preguntarle a Adnane, suele responder en un día laborable.`, none: "No puedo responder a eso con esta web. Lo más rápido es preguntarle a Adnane, suele responder en un día laborable.", unsure: "No estoy lo bastante seguro para responder. Estas páginas pueden ayudar, o pregunta a Adnane directamente.", resting: "El asistente no está disponible ahora mismo. Estas páginas pueden ayudar:", slow: "Son muchas preguntas seguidas. Espera un minuto, por favor.", long: "La pregunta no puede pasar de 300 caracteres.", error: "Algo ha fallado. Inténtalo de nuevo.",
+      missing: (x) => `No he encontrado nada sobre ${x} en esta web. Lo más rápido es preguntarle a Adnane, suele responder en un día laborable.`, none: "Lo siento, eso no lo encuentro en esta web. Lo más rápido es preguntarle a Adnane, suele responder en un día laborable.", unsure: "Buena pregunta, pero no estoy lo bastante seguro para responder. Estas páginas pueden ayudar, o pregunta a Adnane directamente.", resting: "El asistente no está disponible ahora mismo. Estas páginas pueden ayudar:", slow: "Son muchas preguntas seguidas. Espera un minuto, por favor.", long: "La pregunta no puede pasar de 300 caracteres.", error: "Algo ha fallado. Inténtalo de nuevo.",
       chat: { thanks: "¡De nada! Si tienes una tarea en mente, cuéntamela y busco algo parecido que haya hecho Adnane.", praise: "¡Me alegro de que te guste! Si tienes una tarea en mente, cuéntamela y busco algo parecido que haya hecho Adnane.", hello: "¡Hola! Pregúntame qué construye Adnane, con qué herramientas trabaja o cómo empieza un proyecto.", bye: "¡Hasta luego, y gracias por tu visita! Si más adelante necesitas a Adnane, sus datos de contacto están al final de la página." }, contact: "Datos de contacto", upwork: "Perfil de Upwork",
       ready: [
         ["¿Has conectado Shopify con otras herramientas?", "Sí. Para una tienda de arte creé cinco workflows en n8n: los pedidos de Shopify entran en Airtable, se leen los correos de las imprentas para saber el estado y el seguimiento, y el cliente recibe el número de envío sin que nadie lo copie.", "Shopify to Supplier Order Pipeline", "#project=shopify-supplier-pipeline"],
@@ -27,10 +27,10 @@
         ["¿Con qué herramientas trabajas?", "Sobre todo n8n, Make, Zapier, Claude y OpenAI para automatización e IA, BigQuery, SQL y Python para datos, y Looker Studio, Power BI y Tableau para dashboards. También conecto HubSpot, Shopify, Stripe, Airtable o Google Sheets. Si tu herramienta tiene API o exportación, puedo trabajar con ella.", "Services", "/#services"],
         ["¿Cuánta experiencia tienes?", "En Upwork he entregado 85 proyectos y 2.909 horas, con un 100% de Job Success y la insignia Top Rated Plus. Hay 50 reseñas públicas que puedes leer.", "Upwork", "https://www.upwork.com/freelancers/~011fca57c867ae0152"],
       ] },
-    fr: { open: "Demander à l'IA",  title: "L'assistant d'Adnane", hello: "Que voulez-vous savoir sur le travail d'Adnane ?", ph: "Écrivez ou parlez", reply: "Posez une autre question", talk: "Parler", hear: "Je vous écoute...", wait: "J'écris votre question", stop: "Terminé", cancel: "Annuler", listen: "Écouter", quiet: "Arrêter", private: "Votre voix est transformée en texte et n'est pas conservée.", mute: "La lecture à voix haute n'est pas disponible pour le moment.",
+    fr: { open: "Demander à l'IA",  title: "L'assistant d'Adnane", hello: "Que voulez-vous savoir sur le travail d'Adnane ?", ph: "Écrivez ou parlez", reply: "Posez une autre question", talk: "Parler", hear: "Je vous écoute...", wait: "J'écris votre question", stop: "Terminé", cancel: "Annuler", listen: "Écouter", quiet: "Arrêter", private: "Votre voix est transformée en texte et n'est pas conservée.", mute: "La lecture à voix haute n'est pas disponible pour le moment.", moment: ["Bien sûr, je regarde.", "D'accord, un petit instant.", "Je vérifie cela pour vous."],
       silent: "Je n'ai pas entendu de question. Touchez le micro et réessayez.", blocked: "Le micro est bloqué. Autorisez-le dans le navigateur, ou écrivez votre question.", novoice: "La voix n'est pas disponible pour le moment. Écrivez votre question.", send: "Envoyer", close: "Fermer", fresh: "Nouvelle conversation", big: "Agrandir la fenêtre", less: "Réduire la fenêtre", note: "L'IA peut se tromper. Les conversations ne sont pas conservées.",
       searching: "Recherche sur ce site", reading: "Lecture de", checking: "Vérification de la réponse avec le site", done: (n) => `${n} sources lues et réponse vérifiée`, looked: (n) => `${n} sources lues`, own: "Réponse préparée de ce site, pas écrite par l'IA", closest: "L'IA n'est pas disponible pour le moment. Voici la réponse préparée la plus proche sur ce site :",
-      missing: (x) => `Ce site ne dit rien sur ${x}. Le plus rapide est de demander à Adnane, il répond en général sous un jour ouvré.`, none: "Je ne peux pas répondre à cela à partir de ce site. Le plus rapide est de demander à Adnane, il répond en général sous un jour ouvré.", unsure: "Je ne suis pas assez sûr pour répondre. Ces pages peuvent aider, ou demandez directement à Adnane.", resting: "L'assistant n'est pas disponible pour le moment. Ces pages peuvent aider :", slow: "Cela fait beaucoup de questions d'un coup. Attendez une minute, s'il vous plaît.", long: "La question ne peut pas dépasser 300 caractères.", error: "Un problème est survenu. Réessayez.",
+      missing: (x) => `Je n'ai rien trouvé sur ${x} sur ce site. Le plus rapide est de demander à Adnane, il répond en général sous un jour ouvré.`, none: "Désolé, je n'ai pas trouvé cela sur ce site. Le plus rapide est de demander à Adnane, il répond en général sous un jour ouvré.", unsure: "Bonne question, mais je ne suis pas assez sûr pour répondre. Ces pages peuvent aider, ou demandez directement à Adnane.", resting: "L'assistant n'est pas disponible pour le moment. Ces pages peuvent aider :", slow: "Cela fait beaucoup de questions d'un coup. Attendez une minute, s'il vous plaît.", long: "La question ne peut pas dépasser 300 caractères.", error: "Un problème est survenu. Réessayez.",
       chat: { thanks: "Avec plaisir ! Si vous avez une tâche en tête, décrivez-la et je chercherai quelque chose de semblable qu'Adnane a construit.", praise: "Content que ça vous plaise ! Si vous avez une tâche en tête, décrivez-la et je chercherai quelque chose de semblable qu'Adnane a construit.", hello: "Bonjour ! Demandez-moi ce que construit Adnane, avec quels outils il travaille ou comment commence un projet.", bye: "Au revoir, et merci de votre visite ! Si vous avez besoin d'Adnane plus tard, ses coordonnées sont en bas de la page." }, contact: "Coordonnées", upwork: "Profil Upwork",
       ready: [
         ["Avez-vous déjà connecté Shopify à d'autres outils ?", "Oui. Pour une boutique d'art, j'ai créé cinq workflows n8n : les commandes Shopify arrivent dans Airtable, les e-mails des imprimeurs sont lus pour connaître l'état et le suivi, et le client reçoit son numéro de suivi sans que personne ne le recopie.", "Shopify to Supplier Order Pipeline", "#project=shopify-supplier-pipeline"],
@@ -98,11 +98,20 @@
     asked.add(q); root.classList.add("is-chat"); log.querySelectorAll(".ask__next").forEach((e) => e.remove()); input.placeholder = T().reply;
     log.append(el("div", "ask__me", q)); const turn = el("div", "ask__turn"); log.append(turn); log.scrollTop = log.scrollHeight; return turn;
   }
-  // The checked answer is complete at once, for screen readers too. The words only fade in one after the other.
+  // Every sentence is checked before it arrives. The words only fade in one after the other.
   function write(turn, text, cls = "") {
     const p = el("p", "ask__text " + cls); let n = turn.querySelectorAll(".ask__w").length;
-    text.split(/(\s+)/).forEach((w) => { if (!w.trim()) return p.append(w); const s = el("span", "ask__w", w); s.style.animationDelay = Math.min(n++ * 28, 2600) + "ms"; p.append(s); });
-    turn.append(p); return Math.min(n * 28, 2600);
+    fade(p, text, (k) => Math.min((n + k) * 18, 1600)); turn.append(p); return Math.min(turn.querySelectorAll(".ask__w").length * 18, 1600);
+  }
+  function fade(p, text, delay) { let k = 0; text.split(/(\s+)/).forEach((w) => { if (!w.trim()) return p.append(w); const s = el("span", "ask__w", w); s.style.animationDelay = delay(k++) + "ms"; p.append(s); }); }
+  // An answer that arrives sentence by sentence.
+  function growing(turn) {
+    let p = null, text = "", until = 0;
+    return {
+      get text() { return text; },
+      add(more) { if (!p) { p = el("p", "ask__text"); turn.append(p); } const from = Math.max(0, until - performance.now()); let k = 0; fade(p, (text ? " " : "") + more, (i) => { k = i + 1; return from + i * 18; }); until = performance.now() + from + k * 18; text += (text ? " " : "") + more; },
+      left: () => Math.max(0, until - performance.now()),
+    };
   }
   const anchor = ({ title, link }) => { const a = el("a", "", title); a.href = link; if (/^https:/.test(link)) { a.target = "_blank"; a.rel = "noopener"; } a.addEventListener("click", () => { if (link.includes("#") && (small.matches || box.classList.contains("is-big"))) toggle(false); }); return a; };
   function finish(turn, wait, links = [], footer = "") {
@@ -136,27 +145,28 @@
   async function submit(q, spoken) {
     q = q.trim(); if (q.length < 2 || busy) return;
     const t = T(), me = ++run, ways = [{ title: t.contact, link: "#contact-rows" }, { title: t.upwork, link: "https://www.upwork.com/freelancers/~011fca57c867ae0152" }];
-    input.value = ""; busy = true; grow(); const turn = ask(q), p = progress(turn); let r = { error: "error" };
+    input.value = ""; busy = true; grow(); const turn = ask(q), p = progress(turn), out = growing(turn), voice = spoken && CAN_SPEAK ? talking() : null; let r = { error: "error" };
     try {
       const res = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" }, body: JSON.stringify({ question: q, earlier }), signal: AbortSignal.timeout(30000) });
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
       for (;;) {
-        const { value, done } = await reader.read(); if (me !== run) return p.end();
+        const { value, done } = await reader.read(); if (me !== run) { voice?.stop(); return p.end(); }
         const lines = (rest + (value || "")).split("\n"); rest = done ? "" : lines.pop();
-        lines.filter((l) => l.trim()).forEach((l) => { const x = JSON.parse(l); if (x.step) p.step(x); else r = x; });
+        lines.filter((l) => l.trim()).forEach((l) => { const x = JSON.parse(l); if (x.step === "say") { if (!out.text) p.end(true); out.add(x.text); voice?.add(x.text); } else if (x.step) { p.step(x); if (x.step === "reading") voice?.moment(); } else r = x; });
         if (done) break;
       }
     } catch (e) { /* the message below says it */ }
-    if (me !== run) return;
-    p.end(r.status === "answered", r.status === "chat");
+    if (me !== run) return voice?.stop();
+    if (out.text && r.error) r = { status: "answered", answer: out.text, pages: [] }; // the connection broke after a checked sentence
+    if (!out.text) p.end(r.status === "answered", r.status === "chat");
     const near = r.status === "resting" || (r.error && !["slow", "long"].includes(r.error)) ? closest(q) : null;
     if (near) { asked.add(near[0]); write(turn, t.closest, "ask__soft"); write(turn, near[0], "ask__q"); finish(turn, write(turn, near[1]), [{ title: near[2], link: near[3] }], ""); }
     else if (r.error) finish(turn, write(turn, t[r.error] || t.error));
-    else if (r.status === "answered") { finish(turn, write(turn, r.answer), r.pages); earlier = q; }
+    else if (r.status === "answered") { if (!out.text) out.add(r.answer); else if (r.answer.length > out.text.length && r.answer.startsWith(out.text)) { const more = r.answer.slice(out.text.length).trim(); out.add(more); voice?.add(more); } finish(turn, out.left(), r.pages); earlier = q; }
     else if (r.status === "chat") finish(turn, write(turn, (TEXT[r.lang] || t).chat[r.kind]));
     else if (r.status === "not_found") finish(turn, write(turn, r.missing ? t.missing(r.missing) : t.none), ways);
     else finish(turn, write(turn, t[r.status] || t.error), r.pages.concat(ways.slice(0, 1)));
-    busy = false; grow(); if (spoken && CAN_SPEAK) say(turn.querySelector(".ask__say"), spokenText(turn), true); else if (!small.matches) input.focus({ preventScroll: true });
+    busy = false; grow(); if (voice) voice.end(turn.querySelector(".ask__say"), spokenText(turn)); else if (!small.matches) input.focus({ preventScroll: true });
   }
 
   /* Speaking the answer: /api/speak turns the text into a natural voice. The first sentence and the rest are made at the same time, so it starts sooner. */
@@ -164,7 +174,7 @@
   const player = CAN_SPEAK ? new Audio() : null, clips = new Map(); let saying = null, heard = "", unlocked = false;
   // Phones only allow sound from a player that was started by a tap, so the tap plays a moment of silence.
   function unlock() { if (!CAN_SPEAK || unlocked) return; unlocked = true; player.src = URL.createObjectURL(new Blob([pcm(new Float32Array(160))], { type: "audio/wav" })); player.play().catch(() => { unlocked = false; }); }
-  function hush() { if (player && saying) { player.pause(); player.onended = player.onerror = null; } if (saying) { saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; } }
+  function hush() { if (player && saying) { player.pause(); player.loop = false; player.onended = player.onerror = null; } if (saying) { saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; } }
   function clip(text, code) {
     const id = code + text;
     if (!clips.has(id)) clips.set(id, fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }), signal: AbortSignal.timeout(20000) }).then(async (r) => { if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }).catch((e) => { clips.delete(id); throw e; }));
@@ -179,7 +189,7 @@
     }
     return out.map((t) => t.trim()).filter(Boolean);
   }
-  async function say(b, text, asked) {
+  async function say(b, text) {
     const on = saying === b; hush(); if (on) return; unlock(); note();
     const code = tongue(text), pieces = split(text);
     saying = b; b.classList.add("is-on", "is-wait"); b.querySelector("span").textContent = T().quiet;
@@ -187,11 +197,45 @@
     try {
       for (const f of files) {
         const url = await f; if (saying !== b) return;
-        b.classList.remove("is-wait"); player.src = url;
-        await new Promise((ok, no) => { player.onended = ok; player.onerror = no; player.play().catch(no); }); if (saying !== b) return;
+        b.classList.remove("is-wait"); await play(url); if (saying !== b) return;
       }
       hush();
-    } catch (e) { if (saying !== b) return; hush(); if (!asked) note(T().mute); }
+    } catch (e) { if (saying !== b) return; hush(); note(T().mute); }
+  }
+  const play = (url, loop = false) => new Promise((ok, no) => { player.loop = loop; player.src = url; player.onended = ok; player.onerror = no; player.play().catch(no); });
+  // Soft, slow notes while it works, made here so that nothing has to load.
+  let notes = "";
+  function hum() {
+    if (!notes) {
+      const rate = 16000, x = new Float32Array(rate * 2.4);
+      [[0, 392], [.6, 493.9], [1.2, 587.3], [1.8, 493.9]].forEach(([at, hz]) => { for (let i = 0; i < rate * .58; i++) { const s = i / rate; x[Math.floor(at * rate) + i] += .07 * Math.min(1, s / .03) * Math.exp(-5 * s) * (Math.sin(2 * Math.PI * hz * s) + .25 * Math.sin(4 * Math.PI * hz * s)) * Math.min(1, (.58 - s) / .05); } });
+      notes = URL.createObjectURL(new Blob([pcm(x)], { type: "audio/wav" }));
+    }
+    play(notes, true).catch(() => {});
+  }
+  let turnNo = 0; const moments = (code) => TEXT[code].moment[turnNo % 3];
+  /* A spoken question gets a spoken answer without a silence: soft notes, "let me have a look", then the sentences as they arrive. */
+  function talking() {
+    const code = TEXT[heard] ? heard : lang(), me = { classList: { add() {}, remove() {} }, querySelector: () => ({}) }, queue = []; let button = null, over = false, any = false, wake = () => {}, started = false, polite = null, idle;
+    const on = () => saying === me || (button && saying === button);
+    hush(); saying = me; hum();
+    const put = (text) => { any = true; const f = clip(text, tongue(text)); f.catch(() => {}); queue.push(f); wake(); };
+    (async () => {
+      try {
+        for (;;) {
+          if (!queue.length) { if (over) break; await new Promise((ok) => { wake = ok; }); if (!on()) return; continue; }
+          const url = await queue.shift(); if (!on()) return; started = true; await polite; clearTimeout(idle); if (!on()) return;
+          button?.classList.remove("is-wait"); await play(url); if (!on()) return; idle = setTimeout(() => { if (on()) hum(); }, 600);
+        }
+        clearTimeout(idle); hush();
+      } catch (e) { clearTimeout(idle); if (on()) hush(); }
+    })();
+    return {
+      moment() { clip(moments(code), code).then((url) => { if (on() && !started && !polite) polite = play(url).catch(() => {}).then(() => { if (on() && !started) hum(); }); }).catch(() => {}); },
+      add: put,
+      end(b, text) { if (!on()) return; if (!any) split(text).forEach(put); over = true; button = b; saying = b; b.classList.add("is-on"); if (!started) b.classList.add("is-wait"); b.querySelector("span").textContent = T().quiet; wake(); },
+      stop() { if (on()) hush(); over = true; wake(); },
+    };
   }
   // The language of the text itself, because a Spanish question on the English page gets a Spanish answer.
   function tongue(text) {
@@ -209,13 +253,15 @@
   let take = null;
   function note(message) { const n = $(".ask__note"); n.textContent = message || T().note; n.classList.toggle("is-message", !!message); }
   const face = (on, text = "") => { root.classList.toggle("is-listening", on); $(".ask__rec").hidden = !on; $(".ask__hear").textContent = text; $("[data-do=stop]").hidden = !on || !take?.live; };
-  function drop() { const t = take; if (!t) return; take = null; t.end(); face(false); }
+  const WAITING = { classList: { remove() {} }, querySelector: () => ({}) };
+  function drop() { const t = take; if (!t) return; if (saying === WAITING) hush(); take = null; t.end(); face(false); }
   async function record() {
     if (busy || take) return; hush(); note();
     unlock();
     const me = take = { live: true, end() { me.live = false; clearInterval(me.timer); if (me.rec?.state === "recording") me.rec.stop(); me.stream?.getTracks().forEach((t) => t.stop()); if (me.ctx?.state !== "closed") me.ctx?.close(); } };
     try { me.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { if (take === me) take = null; return note(T().blocked); }
     if (take !== me) return me.end();
+    turnNo++; if (CAN_SPEAK) clip(moments(lang()), lang()).catch(() => {}); // ready by the time it is needed
     const chunks = [], rec = me.rec = new MediaRecorder(me.stream), done = new Promise((ok) => { rec.onstop = ok; });
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); }; rec.start();
     face(true, T().hear); note(T().private); $("[data-do=stop]").focus({ preventScroll: true });
@@ -226,14 +272,14 @@
       ear.getFloatTimeDomainData(data); const loud = Math.sqrt(data.reduce((n, x) => n + x * x, 0) / data.length), now = performance.now() - start;
       floor = Math.min(floor, Math.max(loud, .0015)); if (loud > Math.max(floor * 4, .008)) { talked += 60; last = now; }
       bars.forEach((b, i) => { b.style.transform = `scaleY(${Math.min(1, .14 + loud * (7 - Math.abs(i - 2) * 1.6) * (.75 + Math.random() * .5))})`; });
-      if (now > 15000 || (talked > 240 && now - last > 1500) || (!talked && now > 7000)) me.stop();
+      if (now > 15000 || (talked > 240 && now - last > 1300) || (!talked && now > 7000)) me.stop();
     }, 60);
     await done; if (take !== me) return; me.end();
     if (talked < 120) { drop(); return note(T().silent); }
-    face(true, T().wait);
+    face(true, T().wait); if (CAN_SPEAK) { saying = WAITING; hum(); }
     let r = { error: "resting" };
     try { const res = await fetch("/api/voice?lang=" + lang(), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: await wav(new Blob(chunks, { type: rec.mimeType })), signal: AbortSignal.timeout(25000) }); r = await res.json(); } catch (e) { /* the message below says it */ }
-    if (take !== me) return; drop();
+    if (take !== me) return; drop(); if (saying === WAITING) hush();
     if (r.text) { heard = r.lang; submit(r.text, true); } else note(T()[r.error === "slow" ? "slow" : r.error === "silent" ? "silent" : "novoice"]);
   }
   async function wav(blob) {

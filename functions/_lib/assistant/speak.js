@@ -1,6 +1,7 @@
 // Reads an answer aloud with a natural voice. With a Deepgram key it uses Deepgram, otherwise the same family of
 // voices on Cloudflare Workers AI. Those have no French, and they use the daily free allowance much faster.
-export const VOICES = { en: "andromeda", es: "carina", fr: "agathe" };
+export const VOICES = { en: "minerva", es: "silvia", fr: "agathe" }; // friendly and warm in Deepgram's own description
+const ON_CLOUDFLARE = { en: "minerva", es: "selena" };
 export const MAX_TEXT = 600;
 
 // Written for the ear: names a voice would mumble, and thousands without a comma, which Spanish and French read as decimals.
@@ -21,7 +22,7 @@ export async function speak(env, written, lang) {
   } catch (e) { console.error("speak:", e.message); }
   if (!env.AI || lang === "fr") return null;
   try {
-    const r = await env.AI.run(`@cf/deepgram/aura-2-${lang}`, { text, speaker: voice, encoding: "mp3" }, { returnRawResponse: true });
+    const r = await env.AI.run(`@cf/deepgram/aura-2-${lang}`, { text, speaker: ON_CLOUDFLARE[lang], encoding: "mp3" }, { returnRawResponse: true });
     return r.ok ? { by: "cloudflare", body: await r.arrayBuffer() } : null;
   } catch (e) { console.error("speak:", e.message); return null; }
 }
