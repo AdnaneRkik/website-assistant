@@ -203,18 +203,15 @@
     } catch (e) { if (saying !== b) return; hush(); note(T().mute); }
   }
   const play = (url, loop = false) => new Promise((ok, no) => { player.loop = loop; player.src = url; player.onended = ok; player.onerror = no; player.play().catch(no); });
-  // Soft, slow notes while it works, made here so that nothing has to load.
-  let notes = "";
-  function hum() {
-    if (!notes) {
-      const rate = 16000, x = new Float32Array(rate * 2.4);
-      [[0, 392], [.6, 493.9], [1.2, 587.3], [1.8, 493.9]].forEach(([at, hz]) => { for (let i = 0; i < rate * .58; i++) { const s = i / rate; x[Math.floor(at * rate) + i] += .07 * Math.min(1, s / .03) * Math.exp(-5 * s) * (Math.sin(2 * Math.PI * hz * s) + .25 * Math.sin(4 * Math.PI * hz * s)) * Math.min(1, (.58 - s) / .05); } });
-      notes = URL.createObjectURL(new Blob([pcm(x)], { type: "audio/wav" }));
-    }
-    play(notes, true).catch(() => {});
-  }
+  // One low, soft chord that slowly rises and falls while it works. Loaded when the microphone is tapped.
+  let chord = "";
+  const humming = () => chord && player.src === chord && !player.paused;
+  function hum() { if (chord && !humming()) play(chord, true).catch(() => {}); }
+  // A short fade before the voice, so the chord is not cut off.
+  async function calm() { if (!humming()) return; for (let v = .8; v > 0; v -= .2) { player.volume = v; await new Promise((ok) => setTimeout(ok, 35)); } if (humming()) player.pause(); player.volume = 1; }
+  const tune = () => { if (!chord) fetch("/assistant-thinking.wav").then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { chord = URL.createObjectURL(b); }).catch(() => {}); };
   let turnNo = 0; const moments = (code) => TEXT[code].moment[turnNo % 3];
-  /* A spoken question gets a spoken answer without a silence: soft notes, "let me have a look", then the sentences as they arrive. */
+  /* A spoken question gets a spoken answer without a silence: a soft chord, "let me have a look", then the sentences as they arrive. */
   function talking() {
     const code = TEXT[heard] ? heard : lang(), me = { classList: { add() {}, remove() {} }, querySelector: () => ({}) }, queue = []; let button = null, over = false, any = false, wake = () => {}, started = false, polite = null, idle;
     const on = () => saying === me || (button && saying === button);
@@ -224,14 +221,14 @@
       try {
         for (;;) {
           if (!queue.length) { if (over) break; await new Promise((ok) => { wake = ok; }); if (!on()) return; continue; }
-          const url = await queue.shift(); if (!on()) return; started = true; await polite; clearTimeout(idle); if (!on()) return;
+          const url = await queue.shift(); if (!on()) return; started = true; await polite; clearTimeout(idle); await calm(); if (!on()) return;
           button?.classList.remove("is-wait"); await play(url); if (!on()) return; idle = setTimeout(() => { if (on()) hum(); }, 600);
         }
         clearTimeout(idle); hush();
       } catch (e) { clearTimeout(idle); if (on()) hush(); }
     })();
     return {
-      moment() { clip(moments(code), code).then((url) => { if (on() && !started && !polite) polite = play(url).catch(() => {}).then(() => { if (on() && !started) hum(); }); }).catch(() => {}); },
+      moment() { clip(moments(code), code).then((url) => { if (on() && !started && !polite) polite = calm().then(() => on() && play(url)).catch(() => {}).then(() => { if (on() && !started) hum(); }); }).catch(() => {}); },
       add: put,
       end(b, text) { if (!on()) return; if (!any) split(text).forEach(put); over = true; button = b; saying = b; b.classList.add("is-on"); if (!started) b.classList.add("is-wait"); b.querySelector("span").textContent = T().quiet; wake(); },
       stop() { if (on()) hush(); over = true; wake(); },
@@ -261,7 +258,7 @@
     const me = take = { live: true, end() { me.live = false; clearInterval(me.timer); if (me.rec?.state === "recording") me.rec.stop(); me.stream?.getTracks().forEach((t) => t.stop()); if (me.ctx?.state !== "closed") me.ctx?.close(); } };
     try { me.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { if (take === me) take = null; return note(T().blocked); }
     if (take !== me) return me.end();
-    turnNo++; if (CAN_SPEAK) clip(moments(lang()), lang()).catch(() => {}); // ready by the time it is needed
+    turnNo++; if (CAN_SPEAK) tune(); if (CAN_SPEAK) clip(moments(lang()), lang()).catch(() => {}); // ready by the time it is needed
     const chunks = [], rec = me.rec = new MediaRecorder(me.stream), done = new Promise((ok) => { rec.onstop = ok; });
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); }; rec.start();
     face(true, T().hear); note(T().private); $("[data-do=stop]").focus({ preventScroll: true });
@@ -279,7 +276,8 @@
     face(true, T().wait); if (CAN_SPEAK) { saying = WAITING; hum(); }
     let r = { error: "resting" };
     try { const res = await fetch("/api/voice?lang=" + lang(), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: await wav(new Blob(chunks, { type: rec.mimeType })), signal: AbortSignal.timeout(25000) }); r = await res.json(); } catch (e) { /* the message below says it */ }
-    if (take !== me) return; drop(); if (saying === WAITING) hush();
+    if (take !== me) return; if (r.text?.trim().length > 1 && saying === WAITING) saying = null; // the chord goes on until the answer
+    drop(); if (saying === WAITING) hush();
     if (r.text) { heard = r.lang; submit(r.text, true); } else note(T()[r.error === "slow" ? "slow" : r.error === "silent" ? "silent" : "novoice"]);
   }
   async function wav(blob) {
