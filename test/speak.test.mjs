@@ -19,6 +19,6 @@ test("with a key Deepgram speaks all three, and Cloudflare helps when it fails",
   await withFetch(() => new Response("no credit", { status: 402 }), async () => { const env = { ...cloud(), DEEPGRAM_API_KEY: "k" }; assert.equal((await go({ text: "Hello", lang: "en" }, env)).status, 200); assert.equal(env.seen.length, 1); assert.equal((await go({ text: "Bonjour", lang: "fr" }, env)).status, 503); });
 });
 test("names and numbers are spelled for the ear", () => {
-  assert.equal(forEar('Adnane built 5 n8n flows, 2,909 hours, version 2.5, "Payout Check".', "en"), "Adnane built 5 N eight N flows, 2909 hours, version 2.5, Payout Check.");
-  assert.equal(forEar("Adnane usa n8n: 2.909 horas.", "es"), "Adnán usa ene ocho ene: 2909 horas.");
+  assert.equal(forEar('Adnane built 5 n8n flows, 2,909 hours, version 2.5, "Payout Check".', "en"), "Adnan built 5 N eight N flows, 2909 hours, version 2.5, Payout Check.");
+  assert.equal(forEar("Adnane usa n8n: 2.909 horas.", "es"), "Adnan usa ene ocho ene: 2909 horas.");
 });

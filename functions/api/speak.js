@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
   if (!text || text.length > MAX_TEXT || !Object.hasOwn(VOICES, lang)) return json({ error: "text" }, 400);
   // The same sentence is made once and then kept for a month at the nearest location.
   const store = typeof caches === "undefined" ? null : caches.default;
-  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${VOICES[lang]} ${text}`)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`2 ${VOICES[lang]} ${text}`)))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const key = new Request(`https://speak.internal/${lang}/${hash}`), kept = await store?.match(key);
   if (kept) return sound(kept.body);
   if (await overLimit(request, "speak", 16, 60)) return json({ error: "slow" }, 429);

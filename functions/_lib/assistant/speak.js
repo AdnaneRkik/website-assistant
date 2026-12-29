@@ -7,7 +7,7 @@ export const MAX_TEXT = 600;
 const N8N = { en: "N eight N", es: "ene ocho ene", fr: "N huit N" };
 export function forEar(text, lang) {
   const t = text.replace(/\bn8n\b/gi, N8N[lang]).replace(/(\d)[,.\u00a0\u202f](?=\d{3}(?!\d))/g, "$1").replace(/["“”«»]/g, "");
-  return lang === "es" ? t.replace(/\bAdnane\b/g, "Adnán") : t;
+  return lang === "fr" ? t : t.replace(/\bAdnane\b/g, "Adnan"); // French reads the final e correctly
 }
 
 export async function speak(env, written, lang) {
