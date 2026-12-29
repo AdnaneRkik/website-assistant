@@ -26,7 +26,7 @@ A typed question gets a silent answer with a Listen button. The recording is tur
 If a check fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 29 checks without any AI.
+52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 31 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.

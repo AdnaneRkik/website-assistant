@@ -94,3 +94,17 @@ test("a name the facts carry in English may be written in Spanish or French", ()
 test("the language of a question is recognised, and left open when unclear", () => {
   for (const [q, want] of [["¿Puede Adnane crear un agente de voz para mi empresa?", "Spanish"], ["cuanto cuesta un proyecto con n8n", "Spanish"], ["Peut-il créer un agent vocal pour mon entreprise ?", "French"], ["Combien d'expérience avez-vous avec les tableaux de bord ?", "French"], ["Can you connect HubSpot with n8n?", "English"], ["Power BI?", ""], ["n8n", ""]]) assert.equal(language(q), want, q);
 });
+
+test("thanks, greetings and compliments get a reply without a search, questions never do", async () => {
+  for (const [q, kind, lang] of [["Thanks, that's interesting.", "thanks", "en"], ["thank you so much for your help!", "thanks", "en"], ["ok thanks bye", "bye", "en"], ["Hello", "hello", "en"], ["How are you?", "hello", "en"], ["Good morning", "hello", "en"], ["Great", "praise", "en"], ["That's a really good answer", "praise", "en"], ["ok", "praise", ""], ["Goodbye!", "bye", "en"], ["Muchas gracias por la ayuda", "thanks", "es"], ["¡Hola, buenas tardes!", "hello", "es"], ["Muy interesante", "praise", "es"], ["Merci beaucoup, c'est très intéressant", "thanks", "fr"], ["Bonjour", "hello", "fr"], ["Au revoir", "bye", "fr"]]) {
+    const r = await ask(null, q); assert.deepEqual([r.status, r.kind, r.lang], ["chat", kind, lang], q);
+  }
+  for (const q of ["Thanks, and in Excel?", "Hello, can you connect HubSpot?", "Is he good?", "is this good", "Thanks. I need help with invoices", "Good dashboards for a shop", "n8n", "yes", "no", "Interesting project with Shopify", "Hola, necesito un panel de ventas", "Bonjour, combien coûte un projet ?"]) assert.notEqual((await ask(null, q)).status, "chat", q);
+});
+
+test("a remark the AI recognises is not answered as a failed search, a question always is", () => {
+  const r = { found: false, missing: "", answer: "", facts: [], remark: true };
+  assert.equal(verify(r, [], "I like how the payout demo explains each line").status, "chat");
+  assert.equal(verify(r, [], "What is the capital of Australia?").status, "not_found");
+  assert.equal(verify({ ...r, remark: "yes" }, [], "I like it").status, "not_found");
+});

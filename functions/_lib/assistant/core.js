@@ -1,5 +1,6 @@
 // Search, answer and checks for the website assistant. Runs in Cloudflare Pages Functions and in Node.
 import { FACTS } from "./facts-data.js";
+import { smallTalk } from "./smalltalk.js";
 
 export const CHAT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 export const EMBED_MODEL = "@cf/baai/bge-m3";
@@ -38,7 +39,8 @@ Rules:
 - If the visitor asks about a tool, a skill or a topic that no fact mentions, put its name in "missing", exactly as the visitor wrote it. If a fact is still close and useful, set found to true and answer only from that fact, without claiming the missing thing. Otherwise set found to false and leave answer empty.
 - If the visitor names several tools or topics, say something about each one the facts mention.
 - Demos use made-up data. Never call a demo a client project.
-- Questions that are not about Adnane, his work or this website: found false, answer empty.`;
+- Questions that are not about Adnane, his work or this website: found false, answer empty.
+- If the message asks for nothing and is only a remark (a compliment, a thank you, an opinion): found false, answer empty, and add "remark": true.`;
 
 // The language of a question by its small words and accents. The model alone sometimes answers Spanish in French.
 const SMALL = {
@@ -79,7 +81,7 @@ export function verify(reply, facts, question) {
   if (!reply || typeof reply.found !== "boolean") return { status: "unsure", reason: "The reply was not in the expected form." };
   const asked = String(reply.missing || "").trim();
   const missing = asked.length > 1 && asked.split(/\s+/).length <= 3 && asked.length <= 40 && asked.length < question.length * 0.8 && plain(question).includes(plain(asked)) && !knows(asked) ? asked : "";
-  if (!reply.found) return { status: "not_found", missing };
+  if (!reply.found) return reply.remark === true && !/[?¿]/.test(question) ? { status: "chat", kind: "praise" } : { status: "not_found", missing };
   const answer = String(reply.answer || "").trim();
   const used = [...new Set((Array.isArray(reply.facts) ? reply.facts : []).map((n) => facts[Number(n) - 1]).filter(Boolean))];
   if (!answer || !used.length) return { status: "unsure", reason: "The answer names no source." };
@@ -100,6 +102,8 @@ const link = ({ title, link }) => ({ title, link });
 // earlier: the previous question, so that "and in Excel?" can be understood.
 // onStep: called while it works, so that the visitor can see which pages are being read.
 export async function ask(ai, question, earlier = "", onStep = () => {}) {
+  const small = smallTalk(question);
+  if (small) return { status: "chat", ...small, pages: [] };
   const facts = await search(ai, earlier ? `${earlier} ${question}` : question);
   const pages = facts.slice(0, 3).map(link);
   if (ai) onStep({ step: "reading", read: facts.map(link) });
@@ -113,5 +117,6 @@ export async function ask(ai, question, earlier = "", onStep = () => {}) {
   onStep({ step: "checking" });
   const text = out.response ?? out.choices?.[0]?.message?.content;
   const { used, ...r } = verify(typeof text === "object" ? text : parseJson(text), facts, question);
+  if (r.status === "chat") r.lang = { Spanish: "es", French: "fr", English: "en" }[language(question)] || "";
   return { ...r, pages: used ? used.slice(0, 2).map(link) : r.status === "unsure" ? pages : [], usage: out.usage };
 }
