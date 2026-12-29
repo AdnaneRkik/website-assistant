@@ -18,7 +18,9 @@ export async function search(ai, question, limit = 6) {
   const byWord = FACTS.map((f, i) => ({ f, s: q.reduce((n, w) => n + (BAGS[i].has(w) ? Math.log(1 + FACTS.length / RARE[w]) : 0), 0) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
   let byMeaning = [];
   if (ai) try {
-    const v = (await ai.run(EMBED_MODEL, { text: [question] })).data[0], n = Math.sqrt(dot(v, v));
+    // Every sheet is about Adnane, so in a longer question the name only pulls the search towards the general ones.
+    const bare = question.replace(/\badnane\b/gi, "").replace(/\s+/g, " ").trim();
+    const v = (await ai.run(EMBED_MODEL, { text: [bare.split(" ").length > 3 ? bare : question] })).data[0], n = Math.sqrt(dot(v, v));
     byMeaning = FACTS.map((f) => ({ f, s: dot(v, f.vector) / n })).sort((a, b) => b.s - a.s);
   } catch (e) { /* word search is still useful */ }
   const score = new Map();
@@ -34,8 +36,21 @@ Rules:
 - Answer in the language of the visitor's question. Two or three short sentences, friendly and plain. Speak about Adnane as "Adnane", never as "I".
 - Say only what the facts state. No guesses, no promises, no dates, no prices, no comparisons with other people.
 - If the visitor asks about a tool, a skill or a topic that no fact mentions, put its name in "missing", exactly as the visitor wrote it. If a fact is still close and useful, set found to true and answer only from that fact, without claiming the missing thing. Otherwise set found to false and leave answer empty.
+- If the visitor names several tools or topics, say something about each one the facts mention.
 - Demos use made-up data. Never call a demo a client project.
 - Questions that are not about Adnane, his work or this website: found false, answer empty.`;
+
+// The language of a question by its small words and accents. The model alone sometimes answers Spanish in French.
+const SMALL = {
+  Spanish: /[¿¡ñ]|(^|\s)(el|los|las|una|del|para|puede|puedes|pueden|podeis|que|como|cuanto|cuantos|tiene|tienes|mi|mis|con|por|hace|trabaja|es|y|hola|quiero|necesito)(?=[\s?!.,]|$)/gi,
+  French: /[çœ]|(^|\s)(le|les|des|une|du|pour|peut|peut-il|pouvez-vous|est-ce|est|avec|dans|quel|quelle|quels|vous|votre|mes|mon|je|et|sur|combien|pendant|bonjour|il|qui)(?=[\s?!.,]|$)/gi,
+  English: /(^|\s)(the|a|an|is|are|do|does|can|what|how|who|you|your|he|his|for|with|and|my|i|of|to|have|has|hello|hi)(?=[\s?!.,]|$)/gi,
+};
+export function language(text) {
+  const t = String(text || "").toLowerCase().normalize("NFD").replace(/([a-z])[\u0300\u0301\u0302\u0308]/g, "$1").normalize("NFC");
+  const [first, second] = Object.entries(SMALL).map(([name, re]) => [name, (t.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
+  return first[1] > second[1] ? first[0] : "";
+}
 
 export function parseJson(text) {
   const m = String(text || "").match(/\{[\s\S]*\}/);
@@ -45,7 +60,10 @@ export function parseJson(text) {
 
 const KNOWN = plain(FACTS.map((f) => `${f.title} ${f.text}`).join(" "));
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const knows = (name) => new RegExp(`(^|[^a-z0-9])${escape(plain(name))}([^a-z0-9]|$)`).test(KNOWN);
+const stands = (name) => new RegExp(`(^|[^a-z0-9])${escape(name)}([^a-z0-9]|$)`).test(KNOWN);
+// The facts are in English. These Spanish and French names mean an English one, which must stand in the facts.
+const SAME = { ia: "ai", usa: "us", eeuu: "us", ee: "us", uu: "us", estados: "us", unidos: "us", "etats-unis": "us", reino: "uk", unido: "uk", "royaume-uni": "uk", espana: "spain", espagne: "spain", europa: "europe", francia: "france", alemania: "germany", allemagne: "germany" };
+const knows = (name) => { const n = plain(name); return stands(n) || (Object.hasOwn(SAME, n) && stands(SAME[n])); };
 // Words written like a name: a capital inside a sentence, or capitals and digits mixed ("SAP", "HubSpot", "S3").
 export function names(text) {
   const out = new Set();
@@ -86,7 +104,8 @@ export async function ask(ai, question, earlier = "", onStep = () => {}) {
   const pages = facts.slice(0, 3).map(link);
   if (ai) onStep({ step: "reading", read: facts.map(link) });
   if (!ai) return { status: "resting", pages };
-  const user = `${earlier ? `The visitor's previous question was: ${earlier}\n\n` : ""}Facts:\n${facts.map((f, i) => `${i + 1}. ${f.title}: ${f.text}`).join("\n")}\n\nVisitor's question: ${question}`;
+  const tongue = language(question) || language(earlier);
+  const user = `${earlier ? `The visitor's previous question was: ${earlier}\n\n` : ""}Facts:\n${facts.map((f, i) => `${i + 1}. ${f.title}: ${f.text}`).join("\n")}\n\nVisitor's question: ${question}${tongue ? `\n\nWrite the answer in ${tongue}.` : ""}`;
   const input = { messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }], temperature: 0, max_tokens: 350, chat_template_kwargs: { enable_thinking: false } };
   // One more try for a passing error. When the daily allowance is used up, the second try fails too.
   const out = await ai.run(CHAT_MODEL, input).catch(() => ai.run(CHAT_MODEL, input)).catch((e) => { console.error("assistant:", e.message); });

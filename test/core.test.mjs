@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { ask, names, search, verify } from "../functions/_lib/assistant/core.js";
+import { ask, language, names, search, verify } from "../functions/_lib/assistant/core.js";
 import { FACTS } from "../functions/_lib/assistant/facts-data.js";
 import { onRequestPost } from "../functions/api/assistant.js";
 
@@ -81,4 +81,16 @@ test("without AI the window is told so in one line", async () => {
   const request = new Request("https://site.test/api/assistant", { method: "POST", headers: { Accept: "application/x-ndjson" }, body: JSON.stringify({ question: "How many projects?" }) });
   const lines = (await (await onRequestPost({ request, env: {} })).text()).trim().split("\n");
   assert.equal(lines.length, 1); assert.equal(JSON.parse(lines[0]).status, "resting");
+});
+
+test("a name the facts carry in English may be written in Spanish or French", () => {
+  const facts = [{ title: "Demo", text: "A demo with an AI voice agent." }];
+  const say = (answer) => verify({ found: true, missing: "", answer, facts: [1] }, facts, "¿Puede crear un agente de voz?").status;
+  assert.equal(say("Sí, Adnane tiene una demo con un agente de voz con IA."), "answered");
+  assert.equal(say("Sí, Adnane trabaja en Estados Unidos y España."), "answered");
+  assert.equal(say("Sí, Adnane trabaja con Salesforce."), "unsure");
+});
+
+test("the language of a question is recognised, and left open when unclear", () => {
+  for (const [q, want] of [["¿Puede Adnane crear un agente de voz para mi empresa?", "Spanish"], ["cuanto cuesta un proyecto con n8n", "Spanish"], ["Peut-il créer un agent vocal pour mon entreprise ?", "French"], ["Combien d'expérience avez-vous avec les tableaux de bord ?", "French"], ["Can you connect HubSpot with n8n?", "English"], ["Power BI?", ""], ["n8n", ""]]) assert.equal(language(q), want, q);
 });

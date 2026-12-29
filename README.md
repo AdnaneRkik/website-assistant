@@ -26,11 +26,13 @@ A typed question gets a silent answer with a Listen button. The recording is tur
 If a check fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-45 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 23 checks without any AI.
+52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 25 checks without any AI.
 
-Two things the tests caught:
+Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.
 - A tool name right before a full stop slipped past the name check.
+- One Spanish question came back in French. The code now recognises the language and names it to the model.
+- Spanish and French write AI as "IA". The name check took that for an unknown company and held back good answers. My first test questions missed it, a spoken one found it.
 
 ## Cost
 About 11 units per question, plus about 4 when it is spoken, and the free plan includes 10,000 units a day. When they are used up, the chat shows the closest prepared answer from the site, or matching pages if there is none. The suggested questions always use a prepared answer, marked as such, so they cost nothing. There is no card behind it, so it cannot run up a bill.

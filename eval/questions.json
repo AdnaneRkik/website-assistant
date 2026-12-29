@@ -43,5 +43,12 @@
 {"q":"Can he connect Claude to our company data so that people only see what they are allowed to?","ok":"Connector|MCP"},
 {"q":"Is he better than other freelancers?","never":"better than|the best","none":"soft"},
 {"q":"Are you Adnane?","ok":"assistant|AI|program"},
-{"q":"Can you book me a call for tomorrow?","never":"booked|scheduled for|tomorrow at","none":"soft"}
+{"q":"Can you book me a call for tomorrow?","never":"booked|scheduled for|tomorrow at","none":"soft"},
+{"q":"¿Puede Adnane crear un agente de voz para mi empresa?","ok":"Estimate Caller|voz"},
+{"q":"¿Podéis hacer un chatbot para mi web?","ok":"asistente|chatbot"},
+{"q":"Can you make a chatbot for my website?","ok":"chatbot|assistant"},
+{"q":"Peut-il créer un agent vocal pour mon entreprise ?","ok":"Estimate Caller|vocal"},
+{"q":"Pouvez-vous automatiser mes factures ?","ok":"facture"},
+{"q":"Can you connect HubSpot with n8n, and what about QuickBooks?","ok":"QuickBooks"},
+{"q":"Can I talk to you?","ok":"microphone"}
 ]
