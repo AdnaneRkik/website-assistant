@@ -80,15 +80,18 @@ export function verify(reply, facts, question) {
 
 const link = ({ title, link }) => ({ title, link });
 // earlier: the previous question, so that "and in Excel?" can be understood.
-export async function ask(ai, question, earlier = "") {
+// onStep: called while it works, so that the visitor can see which pages are being read.
+export async function ask(ai, question, earlier = "", onStep = () => {}) {
   const facts = await search(ai, earlier ? `${earlier} ${question}` : question);
   const pages = facts.slice(0, 3).map(link);
+  if (ai) onStep({ step: "reading", read: facts.map(link) });
   if (!ai) return { status: "resting", pages };
   const user = `${earlier ? `The visitor's previous question was: ${earlier}\n\n` : ""}Facts:\n${facts.map((f, i) => `${i + 1}. ${f.title}: ${f.text}`).join("\n")}\n\nVisitor's question: ${question}`;
   const input = { messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }], temperature: 0, max_tokens: 350, chat_template_kwargs: { enable_thinking: false } };
   // One more try for a passing error. When the daily allowance is used up, the second try fails too.
   const out = await ai.run(CHAT_MODEL, input).catch(() => ai.run(CHAT_MODEL, input)).catch((e) => { console.error("assistant:", e.message); });
   if (!out) return { status: "resting", pages };
+  onStep({ step: "checking" });
   const text = out.response ?? out.choices?.[0]?.message?.content;
   const { used, ...r } = verify(typeof text === "object" ? text : parseJson(text), facts, question);
   return { ...r, pages: used ? used.slice(0, 2).map(link) : r.status === "unsure" ? pages : [], usage: out.usage };

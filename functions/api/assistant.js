@@ -14,6 +14,15 @@ export async function onRequestPost({ request, env }) {
   if (question.length < 2) return json({ error: "empty" }, 400);
   if (question.length > MAX_QUESTION) return json({ error: "long" }, 400);
   if (await overLimit(request, "assistant", 6, 40)) return json({ error: "slow" }, 429);
-  const { usage, reason, ...result } = await ask(env.AI, question, earlier);
-  return json(result);
+  const reply = async (onStep) => { const { usage, reason, ...result } = await ask(env.AI, question, earlier, onStep); return result; };
+  if (!(request.headers.get("Accept") || "").includes("application/x-ndjson")) return json(await reply());
+  // The chat window asks for one JSON line per step, then the checked answer as the last line.
+  const lines = new ReadableStream({
+    async start(out) {
+      const line = (x) => out.enqueue(new TextEncoder().encode(JSON.stringify(x) + "\n"));
+      try { line(await reply(line)); } catch (e) { console.error("assistant:", e.message); line({ error: "error" }); }
+      out.close();
+    },
+  });
+  return new Response(lines, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } });
 }

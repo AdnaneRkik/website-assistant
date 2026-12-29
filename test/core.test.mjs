@@ -69,3 +69,16 @@ test("nothing private is in the facts", () => {
   const file = new URL("../.private-words", import.meta.url);
   if (existsSync(file)) for (const w of readFileSync(file, "utf8").split("\n").filter(Boolean)) assert.ok(!all.toLowerCase().includes(w.toLowerCase()), "a private word is in the facts");
 });
+
+test("the chat window gets each step as it happens, then the checked answer", async () => {
+  const AI = model(say("Adnane has delivered 85 projects on Upwork.", { facts: [1, 2, 3, 4, 5, 6] }));
+  const request = new Request("https://site.test/api/assistant", { method: "POST", headers: { Accept: "application/x-ndjson" }, body: JSON.stringify({ question: "How many projects on Upwork?" }) });
+  const lines = (await (await onRequestPost({ request, env: { AI } })).text()).trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(lines.map((l) => l.step || l.status), ["reading", "checking", "answered"]);
+  assert.ok(lines[0].read.length > 2 && lines[0].read.every((p) => p.title && p.link && !p.text)); assert.equal(lines[2].usage, undefined);
+});
+test("without AI the window is told so in one line", async () => {
+  const request = new Request("https://site.test/api/assistant", { method: "POST", headers: { Accept: "application/x-ndjson" }, body: JSON.stringify({ question: "How many projects?" }) });
+  const lines = (await (await onRequestPost({ request, env: {} })).text()).trim().split("\n");
+  assert.equal(lines.length, 1); assert.equal(JSON.parse(lines[0]).status, "resting");
+});
