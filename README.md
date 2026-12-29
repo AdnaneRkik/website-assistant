@@ -23,7 +23,7 @@ Two things the tests caught:
 - A tool name right before a full stop slipped past the name check.
 
 ## Cost
-About 11 units per question, and the free plan includes 10,000 units a day. When they are used up, the chat shows matching pages from a plain word search. There is no card behind it, so it cannot run up a bill.
+About 11 units per question, and the free plan includes 10,000 units a day. When they are used up, the chat shows matching pages from a plain word search. The three suggested questions have a prepared answer, marked as such, so they cost nothing and always work. There is no card behind it, so it cannot run up a bill.
 
 ## Limits
 - It can still word something badly. The checks cover numbers, names and sources, not tone or every nuance.

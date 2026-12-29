@@ -39,3 +39,4 @@
   .ask.is-open .ask__box { width: 100%; max-width: none; height: min(620px, 82dvh); border-radius: 18px 18px 0 0; }
 }
 @media print { .ask { display: none; } }
+.ask__msg .ask__prep { margin: 8px 0 0; font-size: .78rem; opacity: .75; }

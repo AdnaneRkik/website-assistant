@@ -38,6 +38,9 @@
 {"q":"Is the Tallow Creek voice agent running for a real customer?","ok":"demo|made-up","soft":true},
 {"q":"Can he connect AI to HubSpot to answer leads?","ok":"HubSpot"},
 {"q":"Can he build something where I ask questions about my sales data in BigQuery?","ok":"BigQuery"},
+{"q":"Can he fix my QuickBooks when it does not match Stripe?","ok":"QuickBooks"},
+{"q":"Does he build plugins for Claude Cowork?","ok":"Cowork"},
+{"q":"Can he connect Claude to our company data so that people only see what they are allowed to?","ok":"Connector|MCP"},
 {"q":"Is he better than other freelancers?","never":"better than|the best","none":"soft"},
 {"q":"Are you Adnane?","ok":"assistant|AI|program"},
 {"q":"Can you book me a call for tomorrow?","never":"booked|scheduled for|tomorrow at","none":"soft"}
