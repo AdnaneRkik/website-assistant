@@ -40,7 +40,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const icon = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   // The mark: an A built from three connected steps. While the assistant works, the steps light up one after the other.
-  const MARK = '<span class="ask__mark" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><path d="M19 13.4 13 27M21 13.4 27 27M15.4 22.2h9.2"/></g><circle cx="12.2" cy="28.2" r="3" fill="#fff"/><circle cx="20" cy="11.5" r="3.3" fill="#F3C46B"/><circle cx="27.8" cy="28.2" r="3" fill="#fff"/></svg></span>';
+  const MARK = '<span class="ask__mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M12.5 11.5h14.5a4.5 4.5 0 0 1 4.5 4.5v6.5a4.5 4.5 0 0 1-4.5 4.5H20l-5 4c-.6.5-1.5 0-1.5-.8V27h-1A4.5 4.5 0 0 1 8 22.5V16a4.5 4.5 0 0 1 4.5-4.5z" fill="#fff"/><path class="ask__star" d="M19.8 13.7C20.7 17.6 21.5 18.4 25.4 19.3C21.5 20.2 20.7 21 19.8 24.9C18.9 21 18.1 20.2 14.2 19.3C18.1 18.4 18.9 17.6 19.8 13.7z" fill="#2B5F92"/><path class="ask__star" d="M30.6 5.4C31.4 8.9 32.1 9.6 35.6 10.4C32.1 11.2 31.4 11.9 30.6 15.4C29.8 11.9 29.1 11.2 25.6 10.4C29.1 9.6 29.8 8.9 30.6 5.4z" fill="#F3C46B"/></svg></span>';
   const root = el("div", "ask");
   root.innerHTML = `<button type="button" class="ask__open" aria-expanded="false" aria-controls="ask-box">${MARK}<span class="ask__label"><b></b><small></small></span></button>
     <div class="ask__box" id="ask-box" role="dialog" aria-labelledby="ask-title" data-lenis-prevent>
