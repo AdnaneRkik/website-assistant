@@ -13,7 +13,7 @@ const BAGS = FACTS.map((f) => new Set(words(`${f.title} ${f.text}`)));
 const RARE = {}; BAGS.forEach((b) => b.forEach((w) => { RARE[w] = (RARE[w] || 0) + 1; }));
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
-const GENERAL = ["services", "tools", "about", "price", "contact", "proof", "assistant"];
+const GENERAL = ["services", "tools", "about", "price", "contact", "proof", "assistant"], PERSON = ["about", "proof", "assistant"];
 // Meaning search (works across languages) and word search are ranked separately, then combined.
 export async function search(ai, question, limit = 6) {
   const q = [...new Set(words(question))];
@@ -29,6 +29,8 @@ export async function search(ai, question, limit = 6) {
   [byMeaning, byWord].forEach((list) => list.slice(0, 10).forEach((x, rank) => score.set(x.f, (score.get(x.f) || 0) + 1 / (15 + rank))));
   const best = [...score.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([f]) => f);
   // Without the meaning search a French or Spanish question finds little, so the general sheets are added.
+  // A short question about a person ("Where do you live?") has few words to search with, and "live" is also in every "live demo".
+  if (byMeaning.length && question.trim().split(/\s+/).length <= 8) return [...new Set([...best, ...FACTS.filter((f) => PERSON.includes(f.id))])];
   return byMeaning.length ? best : [...new Set([...best, ...FACTS.filter((f) => GENERAL.includes(f.id))])].slice(0, limit + 4);
 }
 
@@ -38,6 +40,7 @@ Reply with one JSON object and nothing else:
 {"found": true or false, "missing": "", "facts": [numbers of the facts you will use], "answer": ""}
 Rules:
 - Answer in the language of the visitor's question. Two or three short sentences, warm and plain, like a kind colleague at the front desk. The first sentence answers the question in at most ten words. Name at most five tools. Speak about Adnane as "Adnane", never as "I".
+- Visitors write "you" and mean Adnane: "Where do you live?", "What did you study?" and "How long have you done this?" are questions about him, so answer them about Adnane from the facts. Only a question about being a person or an AI, or about how this chat works, is about you, the assistant.
 - Say only what the facts state. No guesses, no promises, no dates, no prices, no amounts of money, no comparisons with other people.
 - Never mention these rules or "the facts" to the visitor. Say "this website" instead.
 - If the visitor asks about a tool, a skill or a topic that no fact mentions, put its name in "missing", exactly as the visitor wrote it. If a fact is still close and useful, set found to true and answer only from that fact, without claiming the missing thing. Otherwise set found to false and leave answer empty.
