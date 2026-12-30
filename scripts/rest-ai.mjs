@@ -11,5 +11,11 @@ export function restAi() {
       if (!j.success) throw new Error(JSON.stringify(j.errors));
       return j.result;
     },
+    async toMarkdown(files) {
+      const form = new FormData(); files.forEach((f) => form.append("files", f.blob, f.name));
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/tomarkdown`, { method: "POST", headers: { Authorization: `Bearer ${CF_TOKEN}` }, body: form, signal: AbortSignal.timeout(20000) }), j = await r.json();
+      if (!j.success) throw new Error(JSON.stringify(j.errors));
+      return j.result;
+    },
   };
 }

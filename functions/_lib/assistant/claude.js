@@ -22,8 +22,8 @@ export function claudeWriter(apiKey, more = {}) {
 // Claude fills in a form with fixed fields instead of writing free text.
 export function claudeForm(apiKey, more = {}) {
   const client = new Anthropic({ apiKey, maxRetries: 0, timeout: 20000, ...more }); // the prepared question is better than a long wait
-  return async (system, user, schema) => {
-    const { content, usage, stop_reason } = await client.messages.create({ model: CLAUDE_MODEL, max_tokens: 3000, output_config: { effort: "low", format: { type: "json_schema", schema } }, system, messages: [{ role: "user", content: user }] });
+  return async (system, user, schema) => { // user: text, or a list of blocks with files
+    const { content, usage, stop_reason } = await client.messages.create({ model: CLAUDE_MODEL, max_tokens: 3000, output_config: { effort: "low", format: { type: "json_schema", schema } }, system, messages: [{ role: "user", content: user }] }, Array.isArray(user) ? { timeout: 40000 } : {});
     const dollars = (usage.input_tokens * PRICE.input + usage.output_tokens * PRICE.output) / 1e6;
     try { if (stop_reason !== "end_turn") throw new Error(`Claude stopped: ${stop_reason}`); return { data: JSON.parse(content.findLast((c) => c.type === "text").text), dollars }; } catch (e) { throw Object.assign(e, { dollars }); }
   };

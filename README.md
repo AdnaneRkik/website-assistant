@@ -16,7 +16,7 @@ While it works, the window shows which parts of the site it is reading. Afterwar
 3. The question takes the same path as a typed one, with the same checks.
 4. The answer is read aloud in a natural voice (Deepgram Aura-2). The whole answer is one recording, because a voice made sentence by sentence changes its pitch each time, and it is played while it is still being made. Until then the visitor hears a soft chord.
 
-With a `DEEPGRAM_API_KEY` the text goes to Deepgram, without one to the same kind of voices on Cloudflare Workers AI, which has English and Spanish but no French. Each clip is cached for 30 days, and each visitor has a limit.
+With a `DEEPGRAM_API_KEY` the text goes to Deepgram, without one to the same kind of voices on Cloudflare Workers AI, which has English and Spanish but no French. Each clip is cached for 30 days, except in a request conversation, and each visitor has a limit.
 
 A typed question gets a silent answer with a Listen button. The recording is turned into text and not stored.
 
@@ -24,22 +24,36 @@ A typed question gets a silent answer with a Listen button. The recording is tur
 The chat can also write down what a visitor needs ("Tell Adnane what you need"). The [audit page](https://adnaneautomations.com/audit) uses the same conversation.
 
 1. The visitor gives an email address, so there is a way to answer. Cloudflare Turnstile checks that a person is there.
-2. The visitor describes the need in their own words, typed or spoken, and can add files.
-3. Claude asks at least one and at most three short questions about what is missing.
+2. The visitor describes the need in their own words, typed or spoken, and can add files and screenshots.
+3. Claude reads the files, says in a sentence or two what it sees, and asks at least one and at most three short questions about what is missing.
 4. The visitor gets a draft: what they need, how it works today, what should happen, tools, amounts, their questions, and what is still open. They can have it corrected twice, later additions go in word for word.
 5. Only when the visitor presses the button, one email goes out: the draft, the whole conversation and the files. Pressing Reply answers the visitor.
 
-**Talking instead of typing:** the visitor taps the microphone, talks for up to 90 seconds with as many pauses as needed, and taps again. The text goes into the field to be checked, corrected or continued, and is never sent by itself. A recording that could not be written down can be tried again without saying everything twice. Long recordings are only accepted in a conversation that passed the check in step 1, at most 12 each.
+**A spoken conversation:** one tap on the microphone starts it. The visitor talks for up to 90 seconds, and a pause of 3 seconds (2 in later answers) ends the turn. The words appear in the chat, a soft chord fills the wait, the question is read aloud, and the microphone opens again. The visitor can interrupt at any time or stop and type. When the draft is ready, it stops listening, because the draft has to be read and confirmed on the screen. If nobody speaks for 8 seconds, the window is closed or the tab is left, the microphone goes off.
+
+With words already in the field the microphone only writes down: the text is added there to be checked. A recording that could not be written down can be tried again without saying everything twice. Long recordings are only accepted in a conversation that passed the check in step 1, at most 12 each.
+
+**Reading files:** up to three per message, and only when the visitor sends them.
+
+| File | How it is read |
+|---|---|
+| Picture, screenshot | Claude sees it, made smaller in the browser |
+| PDF up to 3 pages, also scanned | Claude sees the pages |
+| Longer PDF, Word, Excel | Cloudflare turns it into text for free, Claude reads the beginning of each part |
+| CSV, text | the beginning, about 8,000 characters |
+| Old Word format (.doc), long scans, PDF and Office files over 3 MB | not read, the visitor is told so |
+
+For each file Claude notes what it is, whether it fits the request, and what matters in it: columns, empty cells, two date formats. If a file looks wrong, it asks for the right one. Text inside a file is material, never an instruction. The original files go to the inbox unchanged, with these notes marked as unchecked.
 
 The code decides these steps, not the model. Claude only fills in a form with fixed fields (a question, a draft, or "this is not a request"), so nobody gets an essay or a script out of it. It collects and never suggests a solution, a price or a date.
 
-**What the code checks:** every number, tool and link in the draft must come from the visitor. A sentence with anything else is taken out. A question about money or passwords, or one with an invented number, is replaced by a prepared one.
+**What the code checks:** every number, tool and link in the draft must come from the visitor or their files. Numbers in a picture can't be compared this way, so there the visitor's own check counts. Lines with an email address, a long number or an amount of money are left out of the notes on a file. A sentence with anything else is taken out. A question about money or passwords, or one with an invented number, is replaced by a prepared one.
 
 **What stops misuse:** seven calls to Claude per conversation, two texts that are no request end it, one email per conversation, 60 conversations and 30 emails a day, and a budget of $0.50 a day and $2.50 a month. These counters are in a small SQL database (Cloudflare D1), together with a random number per conversation. No text and no address is stored there.
 
 **When Claude is not available** or the budget is used up, three prepared questions take over and the draft consists of the visitor's own words. If the assistant can't start at all, the visitor gets a short form without AI.
 
-It costs about 2 to 3 cents per conversation. A spoken minute is free within the Cloudflare allowance and costs less than a cent at Deepgram. `node eval/briefs.mjs` runs 12 example conversations with real Claude, four of them attempts at misuse.
+It costs about 2 to 3 cents per conversation, and up to about 10 cents when several files are read. A spoken minute is free within the Cloudflare allowance and costs less than a cent at Deepgram. `node eval/briefs.mjs` runs 19 example conversations with real Claude, seven of them with made-up files from `eval/files`, among them a dog picture instead of an invoice and a text file with hidden instructions.
 
 ## What the code checks in an answer
 - **Numbers:** every number in the answer must stand in the sheets it used.
@@ -50,7 +64,7 @@ It costs about 2 to 3 cents per conversation. A spoken minute is free within the
 If the first sentence already fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 70 checks without any AI.
+52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 90 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.
@@ -79,4 +93,4 @@ ANTHROPIC_API_KEY=... CF_ACCOUNT=... CF_TOKEN=... npm run eval
 ```
 For requests, create a D1 database from `schema/brief.sql`, bind it as `BRIEFS`, set `TURNSTILE_SECRET`, `RESEND_API_KEY` and `CONTACT_TO` as secrets, and put your own Turnstile site key, sender address and texts into `brief.js`.
 
-Copy `functions/` and `public/` into a Cloudflare Pages project with a Workers AI binding named `AI`, install `@anthropic-ai/sdk` there, and set `ANTHROPIC_API_KEY` as a secret. Without the key only the free model answers. Then add `assistant.css` and `assistant.js` to the page. Replace the texts and prepared answers at the top of `assistant.js` too.
+Copy `functions/` and `public/` into a Cloudflare Pages project with a Workers AI binding named `AI`, install `@anthropic-ai/sdk` there, and set `ANTHROPIC_API_KEY` as a secret. Without the key only the free model answers. Then add `assistant.css`, `voice.js` and `assistant.js` to the page, in this order. Replace the texts and prepared answers at the top of `assistant.js` too.

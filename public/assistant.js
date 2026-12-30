@@ -41,6 +41,7 @@
         ["Quelle est votre expérience ?", "Sur Upwork, j'ai livré 85 projets et 2 909 heures, avec 100 % de Job Success et le badge Top Rated Plus. Les 50 avis publics sont consultables.", "Upwork", "https://www.upwork.com/freelancers/~011fca57c867ae0152"],
       ] },
   };
+  const { canSpeak: CAN_SPEAK, canHear: CAN_HEAR, unlock, session, inUse, sleep, quiet, clip, play, tune, hum, calm, tongue, wav } = window.Voice || {}; // voice.js, without it the chat still works by typing
   const small = matchMedia("(max-width: 560px)");
   const lang = () => (TEXT[document.documentElement.lang] ? document.documentElement.lang : "en"), T = () => TEXT[lang()];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -61,7 +62,6 @@
       <div class="ask__ideas"></div><div class="ask__brief"></div>
       <p class="ask__note" role="status"></p></div>`;
   const $ = (s) => root.querySelector(s), log = $(".ask__log"), input = $("textarea"), send = $("[type=submit]"), opener = $(".ask__open"), talk = $("[data-do=talk]"), box = $(".ask__box");
-  const CAN_HEAR = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && window.AudioContext && window.OfflineAudioContext);
   let earlier = "", busy = false, asked = new Set(), run = 0;
 
   /* Ready answers: the FAQ of the page plus the ones above. They need no AI, so they always work. */
@@ -98,7 +98,7 @@
   let request = null;
   async function needs(first) {
     if (busy || request) return; hush(); drop(); root.classList.add("is-brief"); const host = $(".ask__brief");
-    try { if (!window.Brief) await new Promise((ok, no) => { const s = el("script"); s.src = "/brief.js?v=3"; s.onload = ok; s.onerror = no; document.head.append(s); }); } catch (e) { location.href = "/audit"; return; }
+    try { if (!window.Brief) await new Promise((ok, no) => { const s = el("script"); s.src = "/brief.js?v=4"; s.onload = ok; s.onerror = no; document.head.append(s); }); } catch (e) { location.href = "/audit"; return; }
     if (request || !root.classList.contains("is-brief")) return; request = window.Brief.open(host, { mark: MARK, first, onDone: chat }); if (!small.matches) request.focus();
   }
   function chat() { request?.stop(); request = null; root.classList.remove("is-brief"); }
@@ -185,65 +185,14 @@
 
   /* Speaking the answer: /api/speak sends the sound while the voice is still being made, and it is played as it comes in.
      The whole answer is one recording, because a voice made sentence by sentence sounds like a different person each time. */
-  const CAN_SPEAK = !!(window.AudioContext && window.ReadableStream), PITCH = 24000;
-  const clips = new Map(); let air = null, voiceNow = null, saying = null, heard = "";
-  // Phones only allow sound after a tap, so this runs in the tap itself.
-  function unlock() { if (!CAN_SPEAK) return; if (!air) air = new AudioContext({ sampleRate: PITCH }); if (air.state !== "running") air.resume().catch(() => {}); }
-  // iPhones: "playback" is heard with the silent switch on, "auto" lets the microphone work.
-  const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* not offered */ } };
-  function hush() { if (!saying) return; calm(.3); voiceNow?.stop(); saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; setTimeout(rest, 700); }
-  // Silent again: switch the sound off, otherwise a phone goes on showing that this page is playing something.
-  function rest() { if (saying || take || !air || air.state !== "running") return; air.suspend().catch(() => {}); session("auto"); }
-  function clip(text, code) {
-    const id = code + text; if (clips.has(id)) return clips.get(id);
-    const c = { parts: [], length: 0, done: false, error: null, news: () => {} }; clips.set(id, c);
-    (async () => {
-      const r = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }), signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(r.status);
-      const from = r.body.getReader(); let left = new Uint8Array(0);
-      for (;;) {
-        const { value, done } = await from.read(); if (done) break;
-        const all = new Uint8Array(left.length + value.length); all.set(left); all.set(value, left.length); const n = all.length >> 1; left = all.slice(n * 2); if (!n) continue;
-        const v = new DataView(all.buffer), x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = v.getInt16(i * 2, true) / 32768;
-        c.parts.push(x); c.length += n; c.news();
-      }
-      if (!c.length) throw new Error("empty");
-    })().catch((e) => { c.error = e; clips.delete(id); }).finally(() => { c.done = true; c.news(); });
-    return c;
-  }
-  // Plays a clip while it is still arriving. Resolves when the last word is spoken or when it is stopped.
-  async function play(c, begin) {
-    unlock(); session("playback");
-    const out = air.createGain(), me = voiceNow = { live: true, stop() { if (!me.live) return; me.live = false; out.gain.setValueAtTime(1, air.currentTime); out.gain.linearRampToValueAtTime(0, air.currentTime + .08); setTimeout(() => out.disconnect(), 150); me.wake(); c.news(); }, wake() {} }; out.connect(air.destination);
-    let at = 0, next = 0, last = null; const more = () => new Promise((ok) => { c.news = ok; });
-    while (me.live) {
-      if (at < air.currentTime + .02) { // the start, or the connection was too slow: collect a little first
-        let ready = 0; for (let i = next; i < c.parts.length; i++) ready += c.parts[i].length;
-        if (!c.done && ready < PITCH * .35) { await more(); continue; }
-        if (!last && c.length) begin?.(); at = air.currentTime + (last ? .03 : .3);
-      }
-      if (next < c.parts.length) { const x = c.parts[next++], b = air.createBuffer(1, x.length, PITCH); b.copyToChannel(x, 0); last = air.createBufferSource(); last.buffer = b; last.connect(out); last.start(at); at += b.duration; continue; }
-      if (c.done) break; await more();
-    }
-    if (me.live && !last) throw c.error || new Error("empty");
-    if (me.live) await new Promise((ok) => { me.wake = ok; last.onended = ok; if (air.currentTime > at) ok(); });
-    if (voiceNow === me) voiceNow = null;
-  }
+  let saying = null, heard = "";
+  function hush() { if (!saying) return; calm(.3); quiet(); saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; setTimeout(sleep, 700); }
+  inUse?.(() => saying || take);
   async function say(b, text) {
     const on = saying === b; hush(); if (on) return; unlock(); note();
     saying = b; b.classList.add("is-on", "is-wait"); b.querySelector("span").textContent = T().quiet;
-    try { await play(clip(text, tongue(text)), () => b.classList.remove("is-wait")); if (saying === b) hush(); } catch (e) { if (saying !== b) return; hush(); note(T().mute); }
+    try { await play(clip(text, tongue(text, heard || lang())), () => b.classList.remove("is-wait")); if (saying === b) hush(); } catch (e) { if (saying !== b) return; hush(); note(T().mute); }
   }
-  /* One low, soft chord while it works. It starts from its quiet beginning, goes on without a break
-     and fades away under the first word of the answer. Loaded when the microphone is tapped. */
-  let chord = null, bed = null, wanted = false;
-  function tune() { if (!chord) fetch("/assistant-thinking.wav").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => air.decodeAudioData(b)).then((b) => { chord = b; if (wanted) hum(); }).catch(() => {}); }
-  function hum() {
-    wanted = true; if (bed || !chord || !air) return; session("playback");
-    const g = air.createGain(), s = air.createBufferSource(), t = air.currentTime; s.buffer = chord; s.loop = true; s.connect(g); g.connect(air.destination);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.85, t + .5); s.start(t); bed = { g, s };
-  }
-  function level(to, sec) { if (!bed) return; const p = bed.g.gain, t = air.currentTime, v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(to, t + sec); }
-  function calm(sec) { wanted = false; if (!bed) return; level(0, sec); bed.s.stop(air.currentTime + sec + .05); bed = null; }
   /* A spoken question gets a spoken answer without a silence: the chord, then the answer. */
   function talking() {
     const me = { classList: { add() {}, remove() {} }, querySelector: () => ({}) }; let button = null;
@@ -252,23 +201,10 @@
     return {
       async end(b, text) {
         if (!on()) return; button = b; saying = b; b.classList.add("is-on", "is-wait"); b.querySelector("span").textContent = T().quiet;
-        try { await play(clip(text, tongue(text)), () => { b.classList.remove("is-wait"); calm(.9); }); } catch (e) { /* the text is there to read */ } if (on()) hush();
+        try { await play(clip(text, tongue(text, heard || lang())), () => { b.classList.remove("is-wait"); calm(.9); }); } catch (e) { /* the text is there to read */ } if (on()) hush();
       },
       stop() { if (on()) hush(); },
     };
-  }
-  // The language of the text itself, because a Spanish question on the English page gets a Spanish answer.
-  // Every small word counts, so one short sentence is enough. What the microphone heard only decides when nothing else does.
-  const SMALL = {
-    en: "the and is are was were this that these with can you your he his him has have had for of to in it on at by from not do does did my me we what where how who which when so an any please here there yes will would should or if be been out about",
-    es: "el los las y con una uno unos unas para por puede puedes pueden esta este esto estos del al que en es son ha han su sus se lo no mi mis muy como cuando donde cual tu te le les sin sobre tambien aqui si o hace tiene trabaja ese esa eso ya mas pero horas anos",
-    fr: "le les et avec une un pour par peut peuvent cette ce ces cet des du est sont au aux dans sur il elle ils ne pas que qui ou vous votre vos nous je tu mon ma mes son sa ses en a ont oui non plus mais comme quand quel quelle ici chez comment pendant d l qu c n s j",
-  };
-  const little = Object.fromEntries(Object.entries(SMALL).map(([l, w]) => [l, new Set(w.split(" "))]));
-  function tongue(text) {
-    const t = text.toLowerCase(), words = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]+/g) || [], c = { en: 0, es: (t.match(/[¿¡ñáíóú]/g) || []).length, fr: (t.match(/[çœèêàùîôû]/g) || []).length };
-    words.forEach((w) => { for (const l in little) if (little[l].has(w)) c[l]++; });
-    const [top, next] = Object.keys(c).sort((a, b) => c[b] - c[a]); return c[top] > c[next] ? top : heard || lang();
   }
   function speaker() {
     const b = el("button", "ask__say"); b.type = "button"; b.innerHTML = icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/>', 1.9) + "<span></span>"; b.querySelector("span").textContent = T().listen; return b;
@@ -295,7 +231,7 @@
     face(true, T().hear); note(T().private); $("[data-do=stop]").focus({ preventScroll: true });
     // loudness, five times the resting noise counts as talking
     const ctx = me.ctx = new AudioContext(), ear = ctx.createAnalyser(), data = new Float32Array(1024), bars = [...root.querySelectorAll(".ask__bars i")]; ctx.createMediaStreamSource(me.stream).connect(ear); ear.fftSize = 1024;
-    const heardIn = async (parts, stop) => { const res = await fetch("/api/voice?lang=" + lang(), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: await wav(new Blob(parts, { type: rec.mimeType })), signal: AbortSignal.any ? AbortSignal.any([stop.signal, AbortSignal.timeout(25000)]) : stop.signal }); return res.json(); };
+    const heardIn = async (parts, stop) => { const res = await fetch("/api/voice?lang=" + lang(), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: await wav(new Blob(parts, { type: rec.mimeType }), 15.8), signal: AbortSignal.any ? AbortSignal.any([stop.signal, AbortSignal.timeout(25000)]) : stop.signal }); return res.json(); };
     const draft = (at) => {
       const d = me.draft = { at, stop: new AbortController(), text: "" }; drafts++;
       d.result = new Promise((ok) => { rec.addEventListener("dataavailable", ok, { once: true }); rec.requestData(); }).then(() => heardIn([...chunks], d.stop)).then((r) => { d.text = r.text || ""; return r; }); d.result.catch(() => {});
@@ -318,19 +254,8 @@
     try { r = await (early ? early.result.then((x) => (x.text ? x : Promise.reject())).catch(() => heardIn(chunks, new AbortController())) : heardIn(chunks, new AbortController())); } catch (e) { /* the message below says it */ }
     if (take !== me) return; if (r.text?.trim().length > 1 && saying === WAITING) saying = null; // the chord goes on until the answer
     drop(); if (saying === WAITING) hush();
-    if (r.text) { heard = r.lang; heard = tongue(r.text); submit(r.text, true); } else note(T()[r.error === "slow" ? "slow" : r.error === "silent" ? "silent" : "novoice"]);
+    if (r.text) { heard = r.lang; heard = tongue(r.text, heard || lang()); submit(r.text, true); } else note(T()[r.error === "slow" ? "slow" : r.error === "silent" ? "silent" : "novoice"]);
   }
-  async function wav(blob) {
-    const ctx = new AudioContext(), sound = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
-    const off = new OfflineAudioContext(1, Math.ceil(Math.min(sound.duration, 15.8) * 16000), 16000), src = off.createBufferSource(); src.buffer = sound; src.connect(off.destination); src.start();
-    return pcm((await off.startRendering()).getChannelData(0));
-  }
-  function pcm(x) {
-    const v = new DataView(new ArrayBuffer(44 + x.length * 2)), put = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
-    put(0, "RIFF"); v.setUint32(4, 36 + x.length * 2, true); put(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, "data"); v.setUint32(40, x.length * 2, true);
-    x.forEach((a, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, a)) * 32767, true)); return v.buffer;
-  }
-
   // A request that was started on another page of the site is still there.
   const waiting = () => { try { return sessionStorage.getItem("ask-brief") === "1" && (JSON.parse(sessionStorage.getItem("brief") || "null")?.items.length || 0) > 2; } catch (e) { return false; } };
   function toggle(open) {
