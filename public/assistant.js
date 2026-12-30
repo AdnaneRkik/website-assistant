@@ -177,7 +177,9 @@
   function unlock() { if (!CAN_SPEAK) return; if (!air) air = new AudioContext({ sampleRate: PITCH }); if (air.state !== "running") air.resume().catch(() => {}); }
   // iPhones: "playback" is heard with the silent switch on, "auto" lets the microphone work.
   const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* not offered */ } };
-  function hush() { if (!saying) return; calm(.3); voiceNow?.stop(); saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; }
+  function hush() { if (!saying) return; calm(.3); voiceNow?.stop(); saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; setTimeout(rest, 700); }
+  // Silent again: switch the sound off, otherwise a phone goes on showing that this page is playing something.
+  function rest() { if (saying || take || !air || air.state !== "running") return; air.suspend().catch(() => {}); session("auto"); }
   function clip(text, code) {
     const id = code + text; if (clips.has(id)) return clips.get(id);
     const c = { parts: [], length: 0, done: false, error: null, news: () => {} }; clips.set(id, c);
