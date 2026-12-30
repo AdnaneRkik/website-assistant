@@ -1,5 +1,5 @@
 // Best-effort limit per visitor, kept in Cloudflare's cache at the nearest location.
-// It slows down a script; it is not a security control. The hard stop is the free daily AI allowance.
+// It slows down a script; it is not a security control. The hard stops are the monthly limit of the Claude account and the free daily allowance on Cloudflare.
 export async function overLimit(request, name, perMinute, perDay) {
   if (typeof caches === "undefined" || !caches.default) return false;
   const ip = request.headers.get("CF-Connecting-IP") || "local";

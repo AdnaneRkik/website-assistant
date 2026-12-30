@@ -1,3 +1,4 @@
+import { claudeWriter } from "../functions/_lib/assistant/claude.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -126,4 +127,35 @@ test("nothing is shown early when the first sentence is wrong, nothing was found
 test("half a sentence waits, and a cut stream keeps what was checked", async () => {
   const f = FACTS.slice(0, 2), q = "Who?"; assert.deepEqual(soFar('{"found":true,"missing":"","facts":[1],"answer":"Adnane is a freelan', f, q), []); assert.deepEqual(soFar('{"found":true,"missing":"","facts":[1],"answer":"Adnane is a freelancer. He \\u00', f, q), ["Adnane is a freelancer."]);
   const { r, said } = await steps(stream(reply("Adnane has 85 projects. All of them are on Upwork.").slice(0, 95))); assert.deepEqual(said, ["Adnane has 85 projects."]); assert.equal(r.answer, said[0]);
+});
+
+test("amounts of money never reach the visitor", () => {
+  const facts = [{ title: "Project", text: "The dashboard shows $1.83M sales and 24K calls. Budget 700K+." }], q = "What did he build?";
+  const say = (answer) => verify({ found: true, missing: "", answer, facts: [1] }, facts, q).status;
+  for (const bad of ["It covers $1.83M sales.", "It covers 1.83M USD of sales.", "It covers 700K euros."]) assert.equal(say(bad), "unsure", bad);
+  assert.equal(say("It covers 24K calls."), "answered");
+  assert.ok(!FACTS.some((f) => /[$€£]\s?\d/.test(f.text)), "a fact sheet still has an amount");
+});
+test("a tool the visitor wrote in small letters may be named as missing, but not claimed", () => {
+  const facts = [{ title: "Tools", text: "Adnane connects tools that have an API." }], q = "does he know netsuite", answer = "This website doesn't mention NetSuite. Adnane connects tools that have an API.";
+  assert.equal(verify({ found: true, missing: "netsuite", answer, facts: [1] }, facts, q).status, "answered");
+  assert.equal(verify({ found: true, missing: "", answer: "Yes, Adnane knows NetSuite.", facts: [1] }, facts, q).status, "unsure");
+});
+test("Claude answers first, and the free model takes over when Claude fails before the first sentence", async () => {
+  const good = reply("Adnane has 85 projects. All of them are on Upwork."), q = "How many projects on Upwork?", free = stream(reply("Adnane has delivered 85 projects."));
+  const run = async (claude) => { const said = []; const r = await ask(free, q, "", (s) => { if (s.step === "say") said.push(s.text); }, claude); return { r, said }; };
+  const works = await run(async (system, user, onText) => { assert.ok(system.includes("JSON") && user.includes(q)); onText(good.slice(0, 95)); onText(good); return { text: good }; });
+  assert.equal(works.r.by, "claude"); assert.equal(works.said.length, 2);
+  const down = await run(async () => { throw new Error("You have reached your specified API usage limits"); });
+  assert.equal(down.r.by, "cloudflare"); assert.deepEqual(down.said, ["Adnane has delivered 85 projects."]);
+  const cut = await run(async (system, user, onText) => { onText(good.slice(0, 95)); throw new Error("cut"); });
+  assert.equal(cut.r.by, "claude"); assert.deepEqual(cut.said, ["Adnane has 85 projects."]); assert.equal(cut.r.answer, cut.said[0]);
+});
+test("a refused, limited or failing Claude call throws, a good one gives the text", async () => {
+  const events = (stop) => [["message_start", { message: { id: "m", type: "message", role: "assistant", model: "x", content: [], stop_reason: null, usage: { input_tokens: 1000, output_tokens: 1 } } }], ["content_block_start", { index: 0, content_block: { type: "text", text: "" } }], ["content_block_delta", { index: 0, delta: { type: "text_delta", text: "Hi " } }], ["content_block_delta", { index: 0, delta: { type: "text_delta", text: "there" } }], ["content_block_stop", { index: 0 }], ["message_delta", { delta: { stop_reason: stop }, usage: { output_tokens: 100 } }], ["message_stop", {}]].map(([type, x]) => `event: ${type}\ndata: ${JSON.stringify({ type, ...x })}\n\n`).join("");
+  const with_ = (answer) => claudeWriter("test", { maxRetries: 0, fetch: async () => answer() }), sse = (stop) => () => new Response(events(stop), { headers: { "Content-Type": "text/event-stream" } });
+  const seen = []; const r = await with_(sse("end_turn"))("s", "u", (t) => seen.push(t)); assert.equal(r.text, "Hi there"); assert.deepEqual(seen, ["Hi ", "Hi there"]); assert.equal(r.usage.dollars.toFixed(4), "0.0060");
+  await assert.rejects(with_(sse("refusal"))("s", "u", () => {}), /refusal/);
+  for (const status of [400, 401, 429, 529]) await assert.rejects(with_(() => Response.json({ type: "error", error: { type: "x", message: "no" } }, { status }))("s", "u", () => {}));
+  assert.equal(claudeWriter(""), null);
 });

@@ -8,6 +8,8 @@ for (const f of ["i18n-data.js", "projects-data.js", "reviews-data.js"]) (0, eva
 const { I18N: { en }, PORTFOLIO_DATA: { projects }, UPWORK: { stats }, REVIEWS } = window;
 const clean = (s) => String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const tools = readFileSync(`${site}/app.js`, "utf8").match(/BAND_TOOLS = (\[[^\]]+\])/)[1];
+// Amounts of a client's sales stay out of the assistant.
+const noMoney = (m) => m.split(", ").filter((x) => !/[$€£]/.test(x)).join(", ");
 const facts = [];
 const add = (id, title, link, text) => facts.push({ id, title, link, text: clean(text) });
 
@@ -35,8 +37,8 @@ demo("demo-payouts", 10, "payout-check", "Built with the QuickBooks Online API i
 demo("demo-office", 11, "cowork-office-assistant", "Built as a Claude Cowork plugin with skills and small Python scripts. It is an example of AI office work by a company's own rules: a weekly report as a Word file, emails for late invoices and customer replies. A person sends everything. The company in it, Quarrywick, is made up.");
 demo("demo-paperwork", 12, "cowork-paperwork-assistant", "Built as a Claude Cowork plugin with Python. It is an example of reading receipts, invoices and contracts from photos, scans and PDFs into Excel, with checks against the card statement. The shop in it, Saddlewick Cycles, is made up.");
 demo("demo-connector", 13, "company-connector", "Built as an MCP server with OAuth sign-in on Cloudflare Workers. It is an example of connecting Claude or ChatGPT to company data: each person sees only what they may see, and a manager approves every change. It was tested in Claude Code. The company in it, Ostlebridge Supply, is made up.");
-add("assistant", "This assistant", "/demos/", `This assistant is an AI program made by Adnane. It answers from the text of this website only, runs on Cloudflare Workers AI, and does not keep conversations. Visitors can type or talk to it: tap the microphone, ask in English, Spanish or French, and it reads the answer aloud. It is an example of a website chatbot and of an AI voice assistant that Adnane built, so visitors can see what a chatbot for their own website could do. It cannot book, promise or price anything.`);
-for (const p of projects) add(`project-${p.slug}`, p.title, `/#project=${p.slug}`, `Client project "${p.title}" (${p.category}). ${p.hook} Built with ${p.stack.join(", ")}. Results: ${p.metrics.join("; ")}. In Adnane's own words: "${p.summary}"`.slice(0, 1150));
+add("assistant", "This assistant", "/demos/", `This assistant is an AI program made by Adnane. It answers from the text of this website only, and its answers are written by Claude, an AI model by Anthropic, with a free model on Cloudflare Workers AI as backup. This website does not store conversations. Anthropic keeps the questions for up to 30 days, as the privacy policy explains. Visitors can type or talk to it: tap the microphone, ask in English, Spanish or French, and it reads the answer aloud. It is an example of a website chatbot and of an AI voice assistant that Adnane built, so visitors can see what a chatbot for their own website could do. It cannot book, promise or price anything.`);
+for (const p of projects) add(`project-${p.slug}`, p.title, `/#project=${p.slug}`, `Client project "${p.title}" (${p.category}). ${p.hook} Built with ${p.stack.join(", ")}. Results: ${p.metrics.map(noMoney).filter(Boolean).join("; ")}. In Adnane's own words: "${p.summary}"`.slice(0, 1150));
 
 const { data } = await restAi().run("@cf/baai/bge-m3", { text: facts.map((f) => `${f.title}. ${f.text}`) });
 facts.forEach((f, i) => { const n = Math.hypot(...data[i]); f.vector = data[i].map((x) => Math.round((x / n) * 1e4) / 1e4); });

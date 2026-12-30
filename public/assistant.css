@@ -51,6 +51,7 @@
 .ask__ideas button:hover { background: var(--bg, #F5F7FA); color: var(--ink, #0D2137); }
 .ask__ideas button + button { position: relative; }
 .ask__ideas button + button::before { content: ""; position: absolute; left: 18px; right: 18px; top: -1px; height: 1px; background: var(--line, #DBE3EF); }
+.ask__note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .ask__note { margin: 0; padding: 9px 16px 13px; text-align: center; font-size: .75rem; color: #5B6B82; }
 
 /* the conversation */

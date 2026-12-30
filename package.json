@@ -1,7 +1,7 @@
 {
   "name": "website-assistant",
   "version": "1.0.0",
-  "description": "A website assistant that answers only from the site's own text and checks each answer in code. Runs on Cloudflare's free plan.",
+  "description": "A website assistant that answers only from the site's own text and checks each answer in code. Claude writes the answers, a free model on Cloudflare is the backup.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -9,5 +9,8 @@
     "test": "node --test",
     "facts": "node scripts/build-facts.mjs",
     "eval": "node eval/run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
   }
 }
