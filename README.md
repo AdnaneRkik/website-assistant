@@ -29,6 +29,8 @@ The chat can also write down what a visitor needs ("Tell Adnane what you need").
 4. The visitor gets a draft: what they need, how it works today, what should happen, tools, amounts, their questions, and what is still open. They can have it corrected twice, later additions go in word for word.
 5. Only when the visitor presses the button, one email goes out: the draft, the whole conversation and the files. Pressing Reply answers the visitor.
 
+**Starting over:** "New request" clears the conversation and keeps the email address. An x next to the address removes it or changes it at any time, and nothing goes on until there is one again. Both stay in the browser tab only.
+
 **A spoken conversation:** one tap on the microphone starts it. The visitor talks for up to 90 seconds, and a pause of 3 seconds (2 in later answers) ends the turn. The words appear in the chat, a soft chord fills the wait, the question is read aloud, and the microphone opens again. The visitor can interrupt at any time or stop and type. When the draft is ready, it stops listening, because the draft has to be read and confirmed on the screen. If nobody speaks for 8 seconds, the window is closed or the tab is left, the microphone goes off.
 
 With words already in the field the microphone only writes down: the text is added there to be checked. A recording that could not be written down can be tried again without saying everything twice. Long recordings are only accepted in a conversation that passed the check in step 1, at most 12 each.

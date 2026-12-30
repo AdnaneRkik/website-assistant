@@ -13,7 +13,7 @@
       other: "I can only take down what you need from Adnane. What would you like him to automate, improve, fix or build?", otherDraft: "I can only change your request here. If it is right, press the button in the draft.", closed: "I can't help with that here. If you need something from Adnane, please use the short form.", off: "I can't take your request right now. The short form works, and your text is already in it.",
       form: "Open the short form", goal: "What you need", today: "How it works today", wanted: "What should happen", tools: "Tools", size: "How much and when", questions: "Your questions for Adnane", open: "Adnane may ask about this. You can answer now, below.", more: "Added by you", files: "Files",
       name: "Your name", opt: "optional", to: "Adnane answers to", send: "Send it to Adnane", calm: "Nothing is sent until you press this button.", sent: "Sent. Adnane reads it himself and writes to {email} within a day. If something is unclear, he asks by email.", proof: "If you want to know more about him meanwhile:", work: "His projects", up: "50 public reviews", back: "Ask another question",
-      reading: "Reading your message", writing: "Writing your draft", moment: "One moment", tick: "Please tick the box below, then it goes on by itself.", sending: "Sending", attach: "Add files", remove: "Remove", submit: "Send", again: "Start again", sure: "Delete this conversation and start again?", note: "AI can make mistakes.", policy: "Privacy",
+      reading: "Reading your message", writing: "Writing your draft", moment: "One moment", tick: "Please tick the box below, then it goes on by itself.", sending: "Sending", attach: "Add files", remove: "Remove", submit: "Send", again: "New request", sure: "Start a new request? This conversation will be deleted.", change: "Remove or change the email address", keep: "Save the email address", note: "AI can make mistakes.", policy: "Privacy",
       talk: "Talk instead of typing", hear: "Listening", wait: "Writing down what you said", cancel: "Cancel the recording", done: "Finish the recording", private: "Tap the check mark when you are done. Your voice is turned into text and is not stored.", look: "Please check the text and correct it if needed, then press the arrow.", full: "That was the longest recording possible. Tap the microphone again to go on.", silent: "I didn't hear anything. Tap the microphone and try again.", blocked: "The microphone is blocked. Allow it in your browser, or type your text.", novoice: "Voice isn't available right now. Please type your text.", errVoice: "I couldn't write that down.", retry: "Try again", finish: "Please finish or cancel the recording first.",
       say: "Speaking", now: "Answer now", quit: "Stop the spoken conversation", pauses: "I answer when you pause. Your voice is turned into text and is not stored.", drafted: "I've written your request down. Please check it on the screen. If it is right, press the button at the end. If you want to change something, tap the microphone and tell me.",
       files2: "Reading your files", added2: "I've added: {files}", unread: "I couldn't read {files} here. Adnane gets it with your request.", fits: "Read", odd: "Is this the right file?", filenote: "I read your files when you press the arrow. Please leave out passwords and private data.",
@@ -28,7 +28,7 @@
       other: "Aquí solo puedo anotar lo que necesitas de Adnane. ¿Qué te gustaría que automatizara, mejorara, arreglara o construyera?", otherDraft: "Aquí solo puedo cambiar tu petición. Si está bien, pulsa el botón del borrador.", closed: "Con eso no puedo ayudarte aquí. Si necesitas algo de Adnane, usa el formulario corto, por favor.", off: "Ahora mismo no puedo anotar tu petición. El formulario corto funciona, y tu texto ya está dentro.",
       form: "Abrir el formulario corto", goal: "Qué necesitas", today: "Cómo funciona hoy", wanted: "Qué debería pasar", tools: "Herramientas", size: "Cuánto y cuándo", questions: "Tus preguntas para Adnane", open: "Adnane quizá te pregunte esto. Puedes responder ya, abajo.", more: "Añadido por ti", files: "Archivos",
       name: "Tu nombre", opt: "opcional", to: "Adnane responde a", send: "Enviar a Adnane", calm: "No se envía nada hasta que pulses este botón.", sent: "Enviado. Adnane lo lee personalmente y escribe a {email} en menos de 24 horas. Si algo no está claro, te preguntará por email.", proof: "Si quieres saber más de él mientras tanto:", work: "Sus proyectos", up: "50 reseñas públicas", back: "Hacer otra pregunta",
-      reading: "Leyendo tu mensaje", writing: "Escribiendo el borrador", moment: "Un momento", tick: "Marca la casilla de abajo, por favor. Después sigue solo.", sending: "Enviando", attach: "Añadir archivos", remove: "Quitar", submit: "Enviar", again: "Empezar de nuevo", sure: "¿Borrar esta conversación y empezar de nuevo?", note: "La IA puede equivocarse.", policy: "Privacidad",
+      reading: "Leyendo tu mensaje", writing: "Escribiendo el borrador", moment: "Un momento", tick: "Marca la casilla de abajo, por favor. Después sigue solo.", sending: "Enviando", attach: "Añadir archivos", remove: "Quitar", submit: "Enviar", again: "Nueva petición", sure: "¿Empezar una petición nueva? Esta conversación se borrará.", change: "Quitar o cambiar el email", keep: "Guardar el email", note: "La IA puede equivocarse.", policy: "Privacidad",
       talk: "Hablar en vez de escribir", hear: "Escuchando", wait: "Escribiendo lo que has dicho", cancel: "Cancelar la grabación", done: "Terminar la grabación", private: "Toca la marca cuando termines. Tu voz se convierte en texto y no se guarda.", look: "Revisa el texto, corrígelo si hace falta y pulsa la flecha.", full: "Has llegado al máximo de una grabación. Toca otra vez el micrófono para seguir.", silent: "No he oído nada. Toca el micrófono y prueba otra vez.", blocked: "El micrófono está bloqueado. Permítelo en el navegador o escribe tu texto.", novoice: "La voz no está disponible ahora. Escribe tu texto, por favor.", errVoice: "No he podido escribir lo que has dicho.", retry: "Probar otra vez", finish: "Termina o cancela antes la grabación, por favor.",
       say: "Hablando", now: "Responder ya", quit: "Terminar la conversación hablada", pauses: "Contesto cuando haces una pausa. Tu voz se convierte en texto y no se guarda.", drafted: "He escrito tu petición. Revísala en la pantalla, por favor. Si está bien, pulsa el botón que hay al final. Si quieres cambiar algo, toca el micrófono y dímelo.",
       files2: "Leyendo tus archivos", added2: "He añadido: {files}", unread: "Aquí no he podido leer {files}. Adnane lo recibe con tu petición.", fits: "Leído", odd: "¿Es el archivo correcto?", filenote: "Leo tus archivos cuando pulsas la flecha. No incluyas contraseñas ni datos privados, por favor.",
@@ -43,20 +43,24 @@
       other: "Ici, je peux seulement noter ce que vous attendez d'Adnane. Que doit-il automatiser, améliorer, réparer ou construire pour vous ?", otherDraft: "Ici, je peux seulement modifier votre demande. Si elle est juste, appuyez sur le bouton du brouillon.", closed: "Je ne peux pas vous aider pour cela ici. Si vous avez besoin d'Adnane, utilisez le formulaire court.", off: "Je ne peux pas noter votre demande pour le moment. Le formulaire court fonctionne, et votre texte y est déjà.",
       form: "Ouvrir le formulaire court", goal: "Ce qu'il vous faut", today: "Comment cela se passe aujourd'hui", wanted: "Ce qui doit se passer", tools: "Outils", size: "Quantité et dates", questions: "Vos questions pour Adnane", open: "Adnane vous demandera peut-être ceci. Vous pouvez répondre dès maintenant, ci-dessous.", more: "Ajouté par vous", files: "Fichiers",
       name: "Votre nom", opt: "facultatif", to: "Adnane répond à", send: "Envoyer à Adnane", calm: "Rien n'est envoyé avant que vous appuyiez sur ce bouton.", sent: "C'est envoyé. Adnane le lit lui-même et écrit à {email} sous 24 heures. Si quelque chose n'est pas clair, il vous le demandera par email.", proof: "Pour en savoir plus sur lui en attendant :", work: "Ses projets", up: "50 avis publics", back: "Poser une autre question",
-      reading: "Lecture de votre message", writing: "Rédaction du brouillon", moment: "Un instant", tick: "Cochez la case ci-dessous, la suite vient toute seule.", sending: "Envoi", attach: "Ajouter des fichiers", remove: "Retirer", submit: "Envoyer", again: "Recommencer", sure: "Effacer cette conversation et recommencer ?", note: "L'IA peut se tromper.", policy: "Confidentialité",
+      reading: "Lecture de votre message", writing: "Rédaction du brouillon", moment: "Un instant", tick: "Cochez la case ci-dessous, la suite vient toute seule.", sending: "Envoi", attach: "Ajouter des fichiers", remove: "Retirer", submit: "Envoyer", again: "Nouvelle demande", sure: "Commencer une nouvelle demande ? Cette conversation sera effacée.", change: "Retirer ou changer l'adresse email", keep: "Enregistrer l'adresse email", note: "L'IA peut se tromper.", policy: "Confidentialité",
       talk: "Parler au lieu d'écrire", hear: "J'écoute", wait: "J'écris ce que vous avez dit", cancel: "Annuler l'enregistrement", done: "Terminer l'enregistrement", private: "Touchez la coche quand vous avez fini. Votre voix est transformée en texte et n'est pas conservée.", look: "Vérifiez le texte, corrigez-le si besoin, puis appuyez sur la flèche.", full: "C'est la durée maximale d'un enregistrement. Touchez à nouveau le micro pour continuer.", silent: "Je n'ai rien entendu. Touchez le micro et réessayez.", blocked: "Le micro est bloqué. Autorisez-le dans le navigateur, ou écrivez votre texte.", novoice: "La voix n'est pas disponible pour le moment. Écrivez votre texte.", errVoice: "Je n'ai pas pu écrire ce que vous avez dit.", retry: "Réessayer", finish: "Terminez ou annulez d'abord l'enregistrement.",
       say: "Je parle", now: "Répondre maintenant", quit: "Arrêter la conversation parlée", pauses: "Je réponds quand vous faites une pause. Votre voix est transformée en texte et n'est pas conservée.", drafted: "J'ai écrit votre demande. Vérifiez-la à l'écran. Si tout est juste, appuyez sur le bouton à la fin. Pour changer quelque chose, touchez le micro et dites-le-moi.",
       files2: "Lecture de vos fichiers", added2: "J'ai ajouté : {files}", unread: "Je n'ai pas pu lire {files} ici. Adnane le reçoit avec votre demande.", fits: "Lu", odd: "Est-ce le bon fichier ?", filenote: "Je lis vos fichiers quand vous appuyez sur la flèche. N'ajoutez ni mots de passe ni données privées.",
       errFile: "Ce fichier ne peut pas être ajouté. 3 fichiers au maximum (PDF, image, Word, Excel, CSV ou texte), 8 Mo au total.", refile: "Ajoutez vos fichiers à nouveau, ils ne sont pas gardés quand la page change.", errEmail: "Vérifiez l'adresse email, c'est là que la réponse arrivera.", errCheck: "La vérification de sécurité n'est pas terminée. Réessayez.", contact: "Coordonnées", errLong: "C'est la limite d'un message. Un texte plus long peut aller dans un fichier.", errSlow: "Cela fait beaucoup de messages d'un coup. Attendez une minute et réessayez.", errSend: "L'envoi a échoué. Votre texte est toujours là, réessayez.",
     },
   };
-  const KEEP = "brief", SITEKEY = "0x4AAAAAAD_BXhF3E1JNU4jE", UPWORK = "https://www.upwork.com/freelancers/~011fca57c867ae0152", OK_FILE = /\.(pdf|png|jpe?g|webp|csv|xlsx?|docx?|txt)$/i, OK_EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
+  const KEEP = "brief", WHO = "brief-who", SITEKEY = "0x4AAAAAAD_BXhF3E1JNU4jE", UPWORK = "https://www.upwork.com/freelancers/~011fca57c867ae0152", OK_FILE = /\.(pdf|png|jpe?g|webp|csv|xlsx?|docx?|txt)$/i, OK_EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const icon = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const V = window.Voice || {}, CAN_HEAR = !!V.canHear, LONGEST = 90;
   const MIC = icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>', 1.9);
   const read = () => { try { return JSON.parse(sessionStorage.getItem(KEEP) || "null"); } catch (e) { return null; } };
-  const blank = () => ({ id: "", email: "", name: "", phase: "email", items: [{ k: "hello" }, { k: "email" }], brief: null, files: [], seen: [], first: "", typed: "" });
+  // A new request keeps the email address and the name of the last one, in this browser tab only, until the visitor removes them.
+  const blank = () => {
+    let who = {}; try { who = JSON.parse(sessionStorage.getItem(WHO)) || {}; } catch (e) { /* private window */ } const known = OK_EMAIL.test(who.email || "");
+    return { id: "", email: known ? who.email : "", name: known ? who.name || "" : "", phase: known ? "need" : "email", items: [{ k: "hello" }, { k: "email" }, ...(known ? [{ me: true, mail: true, text: who.email }, { k: "need" }] : [])], brief: null, files: [], seen: [], first: "", typed: "" };
+  };
   let files = []; // the files themselves stay in memory only
 
   /* host: an empty element. opts: mark (html of the sign), first (text the visitor already wrote), from ("chat" or "audit"), onForm(text), onDone() */
@@ -65,15 +69,15 @@
     const lang = () => (TEXT[document.documentElement.lang] ? document.documentElement.lang : "en"), T = () => TEXT[lang()];
     let S = read(), busy = false, live = true; if (!S || S.phase === "closed") { S = blank(); files = []; } const lost = S.files.length > files.length;
     if (lost) S.files = files.map((f) => f.name); S.seen = (S.seen || []).filter((x) => S.files.includes(x.name));
-    if (opts.first && S.phase === "email" && !S.first) S.first = opts.first;
+    if (opts.first && S.phase === "email" && !S.first) S.first = opts.first; else if (opts.first && S.phase === "need" && !S.typed) S.typed = opts.first; if (S.phase !== "email") { const m = S.items.find((x) => x.mail || (x.me && !x.to && x.text === S.email)); if (m) m.mail = true; }
     host.classList.add("brief"); host.innerHTML = `<div class="brief__log" role="group" tabindex="-1"></div><p class="brief__live" aria-live="polite"></p><div class="brief__foot"><div class="brief__check"></div><ul class="brief__files"></ul>
       <form class="ask__form" novalidate><input type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.xlsx,.xls,.docx,.doc,.txt"><button type="button" class="brief__clip">${icon('<path d="M20.5 11.5 12 20a5.6 5.6 0 0 1-8-8l8.800-8.800a3.700 3.700 0 0 1 5.300 5.300l-8.600 8.600a1.900 1.900 0 0 1-2.700-2.700l7.700-7.700"/>', 1.9)}</button>
         <input type="email" class="brief__email" autocomplete="email" inputmode="email" maxlength="200"><textarea rows="1" maxlength="5000"></textarea>
         <div class="brief__rec"><span class="ask__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ask__hear" role="status"></span><span class="brief__clock" aria-hidden="true"></span><button type="button" class="brief__cancel">${icon('<path d="M6 6l12 12M18 6L6 18"/>')}</button><button type="button" class="brief__done">${icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4)}</button><button type="button" class="brief__now">${MIC}</button></div>
         <button type="button" class="brief__mic">${MIC}</button><button type="submit">${icon('<path d="M12 19V5M5.500 11.500 12 5l6.500 6.500"/>', 2.2)}</button></form>
-      <input class="brief__fax" name="fax" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="ask__note" role="status"></p></div>`;
+      <input class="brief__fax" name="fax" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="brief__base"><p class="ask__note" role="status"></p><button type="button" class="brief__again">${icon('<path d="M12 5v14M5 12h14"/>', 2.2)}<span></span></button></div></div>`;
     const $ = (s) => host.querySelector(s), log = $(".brief__log"), form = $("form"), mail = $(".brief__email"), area = $("textarea"), pick = $("[type=file]"), clip = $(".brief__clip"), go = $("[type=submit]"), mic = $(".brief__mic");
-    const save = () => { try { S.phase === "sent" ? sessionStorage.removeItem(KEEP) : sessionStorage.setItem(KEEP, JSON.stringify(S)); } catch (e) { /* private window */ } };
+    const save = () => { try { S.phase === "sent" ? sessionStorage.removeItem(KEEP) : sessionStorage.setItem(KEEP, JSON.stringify(S)); if (S.phase !== "email") sessionStorage.setItem(WHO, JSON.stringify({ email: S.email, name: S.name })); } catch (e) { /* private window */ } };
     const line = (k) => T()[k].replace("{email}", S.email).replace("{mic}", CAN_HEAR ? T().mic : "");
     const field = () => (S.phase === "email" ? mail : area), touch = matchMedia("(pointer: coarse)");
 
@@ -81,7 +85,7 @@
     const say = (text, fresh) => { const p = el("p", "ask__text"); if (!fresh) p.textContent = text; else text.split(/(\s+)/).forEach((w, k) => { if (!w.trim()) return p.append(w); const s = el("span", "ask__w", w); s.style.animationDelay = Math.min(k * 9, 900) + "ms"; p.append(s); }); return p; };
     const link = (text, href) => { const a = el("a", "", text); a.href = href; if (/^https:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
     function item(x, fresh, last) {
-      const t = T(); if (x.me) return el("div", "ask__me", x.text);
+      const t = T(); if (x.mail) return address(); if (x.me) return el("div", "ask__me", x.text);
       if (x.draft) return last ? card() : null;
       const turn = el("div", "ask__turn"); turn.append(say(x.k ? line(x.k) : x.text, fresh));
       if (x.k === "need" && S.phase === "need") { const row = el("div", "brief__start"); t.start.forEach(([name, words]) => { const b = el("button", "", name); b.type = "button"; b.onclick = () => { area.value = words; area.focus(); const at = words.indexOf("..."); area.setSelectionRange(at, at + 3); grow(); }; row.append(b); }); turn.append(row); }
@@ -89,6 +93,16 @@
       if (x.k === "sent") { turn.append(say(t.proof)); const row = el("div", "ask__links"); row.append(link(t.work, "/work"), link(t.up, UPWORK)); if (opts.onDone) { const b = el("button", "brief__alt", t.back); b.type = "button"; b.onclick = opts.onDone; row.append(b); } turn.append(row); }
       return turn;
     }
+    // The email address with an x next to it. Without one the bubble is a field, and nothing goes on until there is one again.
+    function address() {
+      const set = (v) => { S.email = v; S.items.forEach((x) => { if (x.mail) x.text = v; }); save(); draw(); };
+      const t = T(), box = el("div", "ask__me brief__mail"), end = ["sent", "closed"].includes(S.phase), b = el("button"); b.type = "button";
+      if (S.email || end) { box.append(el("span", "", S.email)); if (end) return box; b.innerHTML = icon('<path d="M7 7l10 10M17 7L7 17"/>', 2.2); b.title = t.change; b.setAttribute("aria-label", `${t.change}: ${S.email}`); b.onclick = () => { if (busy) return; pause(); set(""); askMail(); }; box.append(b); return box; }
+      const i = el("input"); i.type = "email"; i.autocomplete = "email"; i.inputMode = "email"; i.maxLength = 200; i.placeholder = t.emailph; i.setAttribute("aria-label", t.email); b.innerHTML = icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.4); b.title = t.keep; b.setAttribute("aria-label", t.keep);
+      b.onclick = () => { const v = i.value.trim(); if (!OK_EMAIL.test(v)) { note(T().errEmail); return i.focus(); } set(v); field().focus({ preventScroll: true }); }; i.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); b.click(); } };
+      box.classList.add("is-open"); box.append(i, b); return box;
+    }
+    function askMail() { const i = log.querySelector(".brief__mail input"); if (!i) return; i.focus({ preventScroll: true }); i.scrollIntoView({ block: "nearest" }); }
     function card() {
       const t = T(), b = S.brief, done = S.phase === "sent", c = el("form", "brief__card"); c.noValidate = true;
       const part = (h, x, cls) => { if (!x || !x.length) return; c.append(el("h4", "", h)); if (Array.isArray(x)) { const ul = el("ul", cls); x.forEach((s) => ul.append(el("li", "", s))); c.append(ul); } else c.append(el("p", "", x)); };
@@ -111,15 +125,16 @@
       const t = T(), end = ["sent", "closed"].includes(S.phase); form.hidden = end; mail.hidden = S.phase !== "email"; area.hidden = clip.hidden = S.phase === "email"; mic.hidden = !CAN_HEAR || S.phase === "email"; $(".brief__check").hidden = end;
       mail.placeholder = t.emailph; mail.setAttribute("aria-label", t.email); area.placeholder = { need: t.needph, draft: t.changeph }[S.phase] || t.replyph; area.setAttribute("aria-label", area.placeholder); clip.title = t.attach; clip.setAttribute("aria-label", t.attach); go.title = t.submit; go.setAttribute("aria-label", t.submit); [[mic, t.talk], [$(".brief__cancel"), spoken ? t.quit : t.cancel], [$(".brief__done"), t.done], [$(".brief__now"), t.now]].forEach(([b, x]) => { b.title = x; b.setAttribute("aria-label", x); });
       const ul = $(".brief__files"); ul.textContent = ""; if (!end) files.forEach((f, i) => { const li = el("li", "", f.name), x = el("button", "", "✕"), known = S.seen.find((n) => n.name === f.name); if (known) { li.title = known.what; li.className = known.fits === "no" ? "is-odd" : "is-read"; const m = el("i", "", known.fits === "no" ? "?" : "✓"); m.setAttribute("role", "img"); m.setAttribute("aria-label", known.fits === "no" ? t.odd : t.fits); li.prepend(m); } x.type = "button"; x.setAttribute("aria-label", `${t.remove}: ${f.name}`); x.onclick = () => { if (busy) return; files.splice(i, 1); S.files.splice(i, 1); S.seen = S.seen.filter((n) => n.name !== f.name); save(); S.phase === "draft" ? draw() : foot(); }; li.append(x); ul.append(li); });
-      note(); grow();
+      const more = $(".brief__again"); more.hidden = !end && !S.items.some((x) => x.to); more.lastChild.textContent = t.again; note(); grow();
     }
     function note(message, name, run) {
       if (!run && kept && !tape && !busy) { const old = kept; run = () => { if (kept === old && !busy && !tape) writeDown(kept); }; name = T().retry; message = message || T().errVoice; } // a recording is not lost because of another message
       const n = $(".ask__note"), t = T(); n.textContent = message || t.note + " "; n.classList.toggle("is-message", !!message); if (run) { const b = el("button", "", name); b.type = "button"; b.onclick = run; n.append(" ", b); } if (message) return;
-      n.append(link(t.policy, "/privacy")); if (S.items.length > 2 && S.phase !== "sent" && !tape && !spoken) { const b = el("button", "", t.again); b.type = "button"; b.onclick = () => { if (!busy && !tape && confirm(T().sure)) restart(); }; n.append(" · ", b); }
+      n.append(link(t.policy, "/privacy"));
     }
-    function grow() { const empty = !field().value.trim() && !(S.phase !== "email" && files.some((f) => !f.told)); form.classList.toggle("is-rec", !!(tape || spoken)); form.classList.toggle("is-talk", !!spoken); form.classList.toggle("is-empty", empty && !mic.hidden); form.classList.remove("is-tall"); area.style.height = "auto"; form.classList.toggle("is-tall", !tape && !spoken && S.phase !== "email" && area.scrollHeight > 64); /* from the third line on the buttons go below the text */ area.style.height = Math.min(area.scrollHeight, S.phase === "need" ? 220 : 150) + "px"; go.disabled = busy || empty; clip.disabled = mic.disabled = busy; }
-    function restart() { files = []; S = blank(); save(); draw(0); field().focus(); }
+    function grow() { const empty = !field().value.trim() && !(S.phase !== "email" && files.some((f) => !f.told)); form.classList.toggle("is-rec", !!(tape || spoken)); form.classList.toggle("is-talk", !!spoken); form.classList.toggle("is-empty", empty && !mic.hidden); form.classList.remove("is-tall"); area.style.height = "auto"; form.classList.toggle("is-tall", !tape && !spoken && S.phase !== "email" && area.scrollHeight > 64); /* from the third line on the buttons go below the text */ area.style.height = Math.min(area.scrollHeight, S.phase === "need" ? 220 : 150) + "px"; go.disabled = busy || empty; clip.disabled = mic.disabled = $(".brief__again").disabled = busy; }
+    function restart() { drop(); hush(); kept = null; resume = false; tongue = ""; files = []; S = blank(); area.value = mail.value = ""; save(); draw(0); opts.onFresh?.(); field().focus({ preventScroll: true }); }
+    $(".brief__again").onclick = () => { if (!busy && (S.phase === "sent" || confirm(T().sure))) restart(); };
     const add = (...more) => { const from = S.items.length; S.items.push(...more); save(); draw(from); };
     function working(label) { busy = true; if (spoken) show(T().moment); grow(); if (!spoken) note(); const w = el("div", "ask__step"); w.innerHTML = opts.mark || ""; w.append(el("span", "", label)); log.append(w); see(w); return () => { busy = false; w.remove(); grow(); }; }
     const carry = () => ({ need: [S.first, ...S.items.filter((x) => x.me && x.to).map((x) => x.text), S.phase === "email" ? "" : area.value.trim()].filter(Boolean).join("\n").slice(0, 3000), name: S.name, email: S.email || mail.value.trim() });
@@ -149,11 +164,12 @@
     async function submit(text) {
       const fresh = S.phase === "email" ? [] : files.filter((f) => !f.told), bare = !text.trim();
       text = text.trim() || (fresh.length ? T().added2.replace("{files}", fresh.map((f) => f.name).join(", ")) : ""); if (!text || busy || tape) return; kept = null;
+      if (S.phase !== "email" && !OK_EMAIL.test(S.email)) { hush(); if (!bare) { area.value = S.typed = text; save(); } draw(); note(T().errEmail); return askMail(); }
       if (S.phase === "email") {
         if (!OK_EMAIL.test(text)) return note(T().errEmail);
         S.email = text; mail.value = S.typed = ""; add({ me: true, text }); const end = working(T().moment);
         try { await begin(); end(); } catch (e) { end(); if (!live) return; if (e.message === "email") return add({ k: "badEmail" }), field().focus(); if (shut(e)) { S.phase = "closed"; return add({ k: "off" }); } S.items.pop(); S.typed = text; save(); draw(); mail.value = text; grow(); return note(why(e)); }
-        if (!live) return; S.phase = "need"; const first = S.first; S.first = ""; add({ k: first ? "first" : "need" }); if (first) return submit(first); return ready();
+        if (!live) return; S.items.at(-1).mail = true; S.phase = "need"; const first = S.first; S.first = ""; add({ k: first ? "first" : "need" }); if (first) return submit(first); return ready();
       }
       area.value = S.typed = ""; add({ me: true, text, to: true, bare }); const asked = S.items.filter((x) => x.to && !x.me && !x.remark).length, end = working(fresh.length ? T().files2 : asked >= 2 || S.phase === "draft" ? T().writing : T().reading); let r;
       try {
@@ -196,7 +212,7 @@
       if (spoken !== me || tape) return; if (more) return record(); hush(); ready();
     }
     function speak() {
-      if (busy || tape) return; if (T().start.some(([, x]) => x === area.value)) area.value = S.typed = "";
+      if (busy || tape) return; if (!OK_EMAIL.test(S.email)) { note(T().errEmail); return askMail(); } if (T().start.some(([, x]) => x === area.value)) area.value = S.typed = "";
       if (!area.value.trim() && V.canSpeak) { V.unlock(); V.tune(); spoken = {}; foot(); } record();
     }
     async function record() {
@@ -229,7 +245,7 @@
       } catch (e) {
         if (tape !== me) return; tape = kept = null; hush(); grow(); const t = T(); mic.focus({ preventScroll: true });
         if (e.message === "silent") return note(t.silent); if (["enough", "off"].includes(e.message)) return note(t.novoice);
-        kept = blob; return note(e.message === "slow" ? t.errSlow : e.message === "check" ? t.errCheck : t.errVoice);
+        kept = blob; return note({ slow: t.errSlow, check: t.errCheck, email: t.errEmail }[e.message] || t.errVoice);
       }
       if (tape !== me) return; tape = kept = null; tongue = r.lang || ""; if (auto && spoken && !area.value.trim()) return submit(r.text); hush();
       const old = area.value.trimEnd(), all = (old ? old + " " : "") + r.text;
