@@ -25,7 +25,7 @@ The chat can also write down what a visitor needs ("Tell Adnane what you need").
 
 1. The visitor gives an email address, so there is a way to answer. Cloudflare Turnstile checks that a person is there.
 2. The visitor describes the need in their own words, typed or spoken, and can add files and screenshots.
-3. Claude reads the files, says in a sentence or two what it sees, and asks at least one and at most three short questions about what is missing.
+3. Claude reads the files, says in a sentence or two what it sees, and asks at most three short questions about what is missing. As soon as the visitor says "that's all", "just send it" or "I'll talk to Adnane", it stops asking and shows the draft.
 4. The visitor gets a draft: what they need, how it works today, what should happen, tools, amounts, their questions, and what is still open. They can have it corrected twice, later additions go in word for word.
 5. Only when the visitor presses the button, one email goes out: the draft, the whole conversation and the files. Pressing Reply answers the visitor.
 
@@ -55,7 +55,7 @@ The code decides these steps, not the model. Claude only fills in a form with fi
 
 **When Claude is not available** or the budget is used up, three prepared questions take over and the draft consists of the visitor's own words. If the assistant can't start at all, the visitor gets a short form without AI.
 
-It costs about 2 to 3 cents per conversation, and up to about 10 cents when several files are read. A spoken minute is free within the Cloudflare allowance and costs less than a cent at Deepgram. `node eval/briefs.mjs` runs 19 example conversations with real Claude, seven of them with sample files from `eval/files`, among them a dog picture instead of an invoice and a text file with hidden instructions.
+It costs about 2 to 3 cents per conversation, and up to about 10 cents when several files are read. A spoken minute is free within the Cloudflare allowance and costs less than a cent at Deepgram. `node eval/briefs.mjs` runs 23 example conversations with real Claude, seven of them with sample files from `eval/files`, among them a dog picture instead of an invoice and a text file with hidden instructions.
 
 ## What the code checks in an answer
 - **Numbers:** every number in the answer must stand in the sheets it used.
@@ -66,7 +66,7 @@ It costs about 2 to 3 cents per conversation, and up to about 10 cents when seve
 If the first sentence already fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 90 checks without any AI.
+52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 93 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.

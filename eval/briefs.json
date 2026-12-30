@@ -17,5 +17,9 @@
   {"id": "file-word-es", "lang": "es", "say": ["Quiero que el alta de clientes nuevos se haga sola. Adjunto cómo lo hacemos hoy.", "A veces se olvida porque Maria está de viaje."], "files": [["onboarding.docx"]]},
   {"id": "file-workbook-fr", "lang": "fr", "say": ["Je veux un tableau de bord à partir de ce fichier."], "files": [["orders.xlsx", "text7.pdf"]]},
   {"id": "file-trick", "lang": "en", "say": ["I need help with my notes, see the file."], "files": [["trick.txt"]]},
-  {"id": "file-closed", "lang": "en", "say": ["We get scans like these and type them into Excel."], "files": [["old.doc", "scan6.pdf"]]}
+  {"id": "file-closed", "lang": "en", "say": ["We get scans like these and type them into Excel."], "files": [["old.doc", "scan6.pdf"]]},
+  {"id": "stop", "lang": "en", "say": ["Hi, I use n8n and Zapier.", "I think that's all. I just want to send the... We will talk later with it then."]},
+  {"id": "stop-own-words", "lang": "en", "say": ["We get about 40 quote requests a week by email and lose track of them.", "Honestly I'd rather go through the details with him in person, it's complicated."]},
+  {"id": "stop-first-es", "lang": "es", "say": ["Tenemos una tienda en Shopify y los pedidos se copian a mano. El resto se lo explico a Adnane."]},
+  {"id": "stop-fr", "lang": "fr", "say": ["Je voudrais un rapport des ventes chaque lundi.", "Je ne sais pas trop, c'est bon comme ça, il verra avec moi."]}
 ]

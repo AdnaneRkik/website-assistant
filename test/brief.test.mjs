@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { d1 } from "./sqlite-d1.mjs";
-import { step, talkOf, briefOf, filesOf, mail, emailOk, counters, seenIn, honest, checkedBrief, checkedQuestion, prepared, ownWords, MAX } from "../functions/_lib/assistant/brief.js";
+import { step, talkOf, briefOf, filesOf, mail, emailOk, counters, seenIn, honest, checkedBrief, checkedQuestion, prepared, ownWords, enough, onlyStops, MAX } from "../functions/_lib/assistant/brief.js";
 import { onRequestPost } from "../functions/api/brief.js";
 
 const me = (text) => ({ me: true, text }), ai = (text) => ({ me: false, text });
@@ -8,10 +8,10 @@ const says = (data, dollars = 0.01) => async () => ({ data, dollars });
 const B = { title: "Orders into one sheet", goal: "I want the orders copied by themselves.", today: "Maria copies 60 orders.", wanted: ["Orders go into Excel"], tools: ["Shopify", "Excel"], size: "60 a week", questions: ["How much does it cost?"], open: ["Which columns do you need?"] };
 const TALK = [me("Every week Maria copies 60 orders from Shopify into Excel. I want that to happen by itself. How much does it cost?")];
 
-test("the first step always asks, later steps may draft, the fourth must", async () => {
+test("up to the third answer Claude may ask or draft, then it must draft", async () => {
   const kinds = []; const spy = async (s, u, schema) => { kinds.push(schema.properties.kind.enum.join()); return { data: { kind: "question", question: "What happens with the orders then?", brief: null }, dollars: 0 }; };
   for (const asked of [0, 1, 2, 3]) await step({ talk: TALK }, row({ asked }), spy);
-  assert.deepEqual(kinds, ["question,other", "question,brief,other", "question,brief,other", "brief,other"]);
+  assert.deepEqual(kinds, ["question,brief,other", "question,brief,other", "question,brief,other", "brief,other"]);
   assert.ok((await step({ talk: TALK }, row({ asked: 3 }), spy)).brief.own, "a question after the third becomes a draft in the visitor's words");
 });
 test("without Claude the conversation still reaches a draft", async () => {
@@ -70,6 +70,7 @@ test("correct sentences stay, in three languages", () => {
   for (const [said, lines] of ok) for (const l of lines) assert.ok(honest(l, seenIn([me(said)])), l);
   assert.ok(honest("Emails arrive in Gmail", seenIn([me("orders"), ai("Is that in Gmail or Outlook?"), me("the first one")])), "a tool from the question");
   assert.ok(!honest("It runs in Zapier", seenIn([me("we use a Google Sheet")])));
+  assert.ok(checkedBrief({ ...B, goal: "" }, seenIn(TALK)), "stopped before saying what they want");
   assert.equal(checkedBrief({ ...B, goal: "Save 99 hours." }, seenIn(TALK)), null, "without a goal the visitor's own words are better");
 });
 test("a draft lost on the way is written again, and never ends in nothing", async () => {
@@ -129,3 +130,25 @@ test("failed mails do not use up the limit, and a wrong address in the draft is 
   await site(async ({ post, mails, db }) => { db.exec("INSERT INTO talk (id, made) VALUES ('t', " + Date.now() + ")"); assert.equal((await post({ do: "send", id: "t", email: "a@nowhere.example", talk: TALK, brief: B })).error, "email"); assert.equal(mails.length, 0); }, { dns: 3 });
 });
 test("too much text is said, not cut", () => site(async ({ post }) => { const { id } = await post(start); assert.equal((await post({ do: "next", id, talk: Array.from({ length: 4 }, () => me("a".repeat(5000))) })).error, "long"); }));
+
+test("a visitor who wants to stop is understood, in three languages, and a description is not mistaken for it", () => {
+  const only = ["I think that's all. I just want to send the... We will talk later with it then.","I think that's all. I don't need anything from you now. I'd just like to send this to Adnan so he can, like, contact me.","That's all","that's it, thanks","No, that's all for now.","Nothing else","nothing more to add","Just send it","please send it to Adnane","You can send it to him.","I'll talk to Adnane","I'd rather talk to him directly","we will discuss it with Adnane later","Adnane can contact me","Stop asking questions","I'm done.","I don't have anything to add","No more questions please","That's everything I have","Eso es todo","Creo que eso es todo, gracias.","Nada más","Envíaselo a Adnane","Prefiero hablar con Adnane", "El resto se lo explico a Adnane","Ya hablaré con Adnane","No necesito nada más","C'est tout","Je crois que c'est tout, merci","Rien d'autre","Envoyez-le à Adnane","J'en parlerai avec Adnane","Je préfère en parler directement avec Adnane","Je n'ai rien d'autre à ajouter"];
+  const mixed = ["We copy orders from Shopify to Excel every Friday. That's all.","I use n8n and Zapier, I'll talk to Adnane about the rest.","Copiamos pedidos a mano cada viernes en un Excel. Eso es todo."];
+  const none = ["That's all done by hand by Maria","We just send it to the accountant","then we send it to him every Friday","The client gets an email and nothing else happens after that","I want an assistant that will talk to customers later","We don't need anything complicated, only a weekly report","It's all in one Excel file","It's everything from Shopify","Our customers can contact us by email","I'd like to send this report to my team every Monday","We send this to the warehouse","Todo eso es todo manual","Enviamos esto al gestor","No tenemos nada automatizado","Nous envoyons cela au comptable","C'est tout manuel","Who will do it, can Adnane do it?","How much does it cost, and can he start soon?","yes","no","We want to talk to our data","It should stop when the stock is zero","that is it that we use n8n for everything"];
+  for (const s of only) { assert.ok(enough(s), s); assert.ok(onlyStops(s), s); }
+  for (const s of mixed) { assert.ok(enough(s), s); assert.ok(!onlyStops(s), s); }
+  for (const s of none) assert.ok(!enough(s), s);
+});
+test("after \"that's all\" the draft follows at once, with and without Claude, and never another question", async () => {
+  const talk = [me("I use n8n and Zapier."), ai("What would you like to get done with them?"), me("I think that's all. We will talk later with it then.")];
+  const r = await step({ talk }, row({ asked: 1 }), null); assert.equal(r.ask, undefined); assert.ok(r.stop); assert.deepEqual(r.brief.own.map((o) => o.a), ["I use n8n and Zapier."]);
+  let kinds; const stubborn = async (s, u, schema) => { kinds = schema.properties.kind.enum.join(); assert.match(u, /does not want more questions/); return { data: { kind: "question", question: "What is the one thing you need?", brief: null }, dollars: 0 }; };
+  const q = await step({ talk }, row({ asked: 1 }), stubborn); assert.equal(kinds, "brief"); assert.equal(q.ask, undefined); assert.ok(q.brief.own && q.stop);
+  const first = await step({ talk: [me("Just let Adnane contact me.")] }, row(), says({ kind: "other", question: null, brief: null })); assert.ok(!first.odd || first.odd <= 1);
+  const only = await step({ talk: [me("I'll talk to Adnane")] }, row(), says({ kind: "other", question: null, brief: null })); assert.ok(only.brief && !only.odd);
+});
+test("with a draft on the screen \"that's all\" changes nothing, a real change still goes in", async () => {
+  const never = async () => { throw new Error("must not be asked"); };
+  assert.deepEqual(await step({ talk: [...TALK, me("That's all, thanks")], draft: B }, row({ asked: 1, drafts: 1 }), never), { other: true, odd: 0 });
+  assert.ok((await step({ talk: [...TALK, me("It is Excel 2019. That's all.")], draft: B }, row({ asked: 1, drafts: 1 }), says({ kind: "brief", question: null, brief: B }))).brief);
+});
