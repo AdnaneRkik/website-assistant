@@ -20,7 +20,26 @@ With a `DEEPGRAM_API_KEY` the text goes to Deepgram, without one to the same kin
 
 A typed question gets a silent answer with a Listen button. The recording is turned into text and not stored.
 
-## What the code checks
+## Taking down a request
+The chat can also write down what a visitor needs ("Tell Adnane what you need"). The [audit page](https://adnaneautomations.com/audit) uses the same conversation.
+
+1. The visitor gives an email address, so there is a way to answer. Cloudflare Turnstile checks that a person is there.
+2. The visitor describes the need in their own words and can add files.
+3. Claude asks at least one and at most three short questions about what is missing.
+4. The visitor gets a draft: what they need, how it works today, what should happen, tools, amounts, their questions, and what is still open. They can have it corrected twice, later additions go in word for word.
+5. Only when the visitor presses the button, one email goes out: the draft, the whole conversation and the files. Pressing Reply answers the visitor.
+
+The code decides these steps, not the model. Claude only fills in a form with fixed fields (a question, a draft, or "this is not a request"), so nobody gets an essay or a script out of it. It collects and never suggests a solution, a price or a date.
+
+**What the code checks:** every number, tool and link in the draft must come from the visitor. A sentence with anything else is taken out. A question about money or passwords, or one with an invented number, is replaced by a prepared one.
+
+**What stops misuse:** seven calls to Claude per conversation, two texts that are no request end it, one email per conversation, 60 conversations and 30 emails a day, and a budget of $0.50 a day and $2.50 a month. These counters are in a small SQL database (Cloudflare D1), together with a random number per conversation. No text and no address is stored there.
+
+**When Claude is not available** or the budget is used up, three prepared questions take over and the draft consists of the visitor's own words. If the assistant can't start at all, the visitor gets a short form without AI.
+
+It costs about 2 to 3 cents per conversation. `node eval/briefs.mjs` runs 12 example conversations with real Claude, four of them attempts at misuse.
+
+## What the code checks in an answer
 - **Numbers:** every number in the answer must stand in the sheets it used.
 - **Names:** a tool or company the website does not mention cannot appear as something I know. For those the visitor reads "I couldn't find anything about Salesforce on this website" and gets my contact details.
 - **Money:** an answer with an amount of money is dropped. Amounts from client projects are not in the fact sheets either.
@@ -29,7 +48,7 @@ A typed question gets a silent answer with a Listen button. The recording is tur
 If the first sentence already fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 39 checks without any AI.
+52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 67 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.
@@ -56,4 +75,6 @@ CF_ACCOUNT=... CF_TOKEN=... npm run facts -- path/to/site
 npm test
 ANTHROPIC_API_KEY=... CF_ACCOUNT=... CF_TOKEN=... npm run eval
 ```
+For requests, create a D1 database from `schema/brief.sql`, bind it as `BRIEFS`, set `TURNSTILE_SECRET`, `RESEND_API_KEY` and `CONTACT_TO` as secrets, and put your own Turnstile site key, sender address and texts into `brief.js`.
+
 Copy `functions/` and `public/` into a Cloudflare Pages project with a Workers AI binding named `AI`, install `@anthropic-ai/sdk` there, and set `ANTHROPIC_API_KEY` as a secret. Without the key only the free model answers. Then add `assistant.css` and `assistant.js` to the page. Replace the texts and prepared answers at the top of `assistant.js` too.
