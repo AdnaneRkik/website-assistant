@@ -3,7 +3,7 @@
 The chat on [adnaneautomations.com](https://adnaneautomations.com/). Visitors type or say a question about my work in English, Spanish or French, and it answers from the text of the website only. Claude writes the answers. When Claude is not available, a free model on Cloudflare takes over, so the chat keeps working.
 
 ## How it answers
-1. The site's own text is stored as 53 short fact sheets, one per service, project, demo and question.
+1. The site's own text is stored as 53 short fact sheets, one per service, project and question.
 2. A question is matched against them by meaning and by word, so a French question finds English text.
 3. Claude (Opus 5.6) names the sheets it will use, then writes a short answer from them. If the call fails before the first sentence, Gemma on Cloudflare Workers AI gets the same task and the same checks.
 4. Code checks each sentence as soon as it is written, and only then the visitor sees it. If a sentence fails, the answer ends before it.
@@ -55,7 +55,7 @@ The code decides these steps, not the model. Claude only fills in a form with fi
 
 **When Claude is not available** or the budget is used up, three prepared questions take over and the draft consists of the visitor's own words. If the assistant can't start at all, the visitor gets a short form without AI.
 
-It costs about 2 to 3 cents per conversation, and up to about 10 cents when several files are read. A spoken minute is free within the Cloudflare allowance and costs less than a cent at Deepgram. `node eval/briefs.mjs` runs 19 example conversations with real Claude, seven of them with made-up files from `eval/files`, among them a dog picture instead of an invoice and a text file with hidden instructions.
+It costs about 2 to 3 cents per conversation, and up to about 10 cents when several files are read. A spoken minute is free within the Cloudflare allowance and costs less than a cent at Deepgram. `node eval/briefs.mjs` runs 19 example conversations with real Claude, seven of them with sample files from `eval/files`, among them a dog picture instead of an invoice and a text file with hidden instructions.
 
 ## What the code checks in an answer
 - **Numbers:** every number in the answer must stand in the sheets it used.
