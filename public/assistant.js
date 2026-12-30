@@ -98,7 +98,7 @@
   let request = null;
   async function needs(first) {
     if (busy || request) return; hush(); drop(); root.classList.add("is-brief"); const host = $(".ask__brief");
-    try { if (!window.Brief) await new Promise((ok, no) => { const s = el("script"); s.src = "/brief.js?v=1"; s.onload = ok; s.onerror = no; document.head.append(s); }); } catch (e) { location.href = "/audit"; return; }
+    try { if (!window.Brief) await new Promise((ok, no) => { const s = el("script"); s.src = "/brief.js?v=2"; s.onload = ok; s.onerror = no; document.head.append(s); }); } catch (e) { location.href = "/audit"; return; }
     if (request || !root.classList.contains("is-brief")) return; request = window.Brief.open(host, { mark: MARK, first, onDone: chat }); if (!small.matches) request.focus();
   }
   function chat() { request?.stop(); request = null; root.classList.remove("is-brief"); }

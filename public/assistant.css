@@ -84,6 +84,7 @@
 .ask.is-brief .ask__box > :is(.ask__log, .ask__hello, .ask__form, .ask__ideas, .ask__note) { display: none; } .ask.is-brief .ask__head .ask__mark { display: grid; } .ask.is-brief [data-do=fresh] { visibility: visible; }
 .brief [hidden] { display: none !important; }
 .brief__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.brief .ask__step span { white-space: normal; }
 .brief__log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 22px 16px; outline: none; } .brief__log .ask__me { white-space: pre-line; } .brief__log .ask__turn { margin-bottom: 18px; }
 .brief__foot { position: relative; } .brief__check { margin: 0 16px; } .brief__check:not(:empty) { padding-bottom: 6px; } .brief__fax { position: absolute; left: -9999px; width: 1px; height: 1px; }
 .brief .ask__form { padding-left: 10px; } .brief .ask__form input[type=email] { flex: 1; min-width: 0; border: 0; padding: 7px 0 7px 8px; font: inherit; font-size: 1rem; line-height: 24px; height: 38px; color: inherit; background: none; outline: none; } .brief .ask__form input::placeholder { color: #6A7A91; opacity: 1; }
