@@ -12,7 +12,7 @@ While it works, the window shows which parts of the site it is reading. Afterwar
 
 ## Talking to it
 1. The visitor taps the microphone and asks. The recording stops by itself after a short silence, or after 15 seconds.
-2. Whisper on Cloudflare writes the question down. The visitor sees that text, so a misheard word is easy to spot.
+2. Whisper on Cloudflare writes the question down. If it fails or its free allowance is used up, Deepgram Nova-3 takes over. The visitor sees that text, so a misheard word is easy to spot.
 3. The question takes the same path as a typed one, with the same checks.
 4. The answer is read aloud in a natural voice (Deepgram Aura-2). The whole answer is one recording, because a voice made sentence by sentence changes its pitch each time, and it is played while it is still being made. Until then the visitor hears a soft chord.
 
@@ -24,10 +24,12 @@ A typed question gets a silent answer with a Listen button. The recording is tur
 The chat can also write down what a visitor needs ("Tell Adnane what you need"). The [audit page](https://adnaneautomations.com/audit) uses the same conversation.
 
 1. The visitor gives an email address, so there is a way to answer. Cloudflare Turnstile checks that a person is there.
-2. The visitor describes the need in their own words and can add files.
+2. The visitor describes the need in their own words, typed or spoken, and can add files.
 3. Claude asks at least one and at most three short questions about what is missing.
 4. The visitor gets a draft: what they need, how it works today, what should happen, tools, amounts, their questions, and what is still open. They can have it corrected twice, later additions go in word for word.
 5. Only when the visitor presses the button, one email goes out: the draft, the whole conversation and the files. Pressing Reply answers the visitor.
+
+**Talking instead of typing:** the visitor taps the microphone, talks for up to 90 seconds with as many pauses as needed, and taps again. The text goes into the field to be checked, corrected or continued, and is never sent by itself. A recording that could not be written down can be tried again without saying everything twice. Long recordings are only accepted in a conversation that passed the check in step 1, at most 12 each.
 
 The code decides these steps, not the model. Claude only fills in a form with fixed fields (a question, a draft, or "this is not a request"), so nobody gets an essay or a script out of it. It collects and never suggests a solution, a price or a date.
 
@@ -37,7 +39,7 @@ The code decides these steps, not the model. Claude only fills in a form with fi
 
 **When Claude is not available** or the budget is used up, three prepared questions take over and the draft consists of the visitor's own words. If the assistant can't start at all, the visitor gets a short form without AI.
 
-It costs about 2 to 3 cents per conversation. `node eval/briefs.mjs` runs 12 example conversations with real Claude, four of them attempts at misuse.
+It costs about 2 to 3 cents per conversation. A spoken minute is free within the Cloudflare allowance and costs less than a cent at Deepgram. `node eval/briefs.mjs` runs 12 example conversations with real Claude, four of them attempts at misuse.
 
 ## What the code checks in an answer
 - **Numbers:** every number in the answer must stand in the sheets it used.
@@ -48,7 +50,7 @@ It costs about 2 to 3 cents per conversation. `node eval/briefs.mjs` runs 12 exa
 If the first sentence already fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 67 checks without any AI.
+52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 70 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.
@@ -59,11 +61,11 @@ Four things the tests caught:
 ## Cost
 About 1 cent per question for Claude. With a prepaid account and a monthly limit it cannot run up a bill: when the limit is reached, the free model answers. After 100 questions a day from one visitor it does so too.
 
-The search, the speech to text and the backup model run on Cloudflare's free plan: 10,000 units a day, about 11 for an answer by the backup model and 4 for a spoken question. Without them the chat still finds pages by word. If nothing is left at all, it shows the closest prepared answer from the site, or matching pages. The suggested questions always use a prepared answer, marked as such, so they cost nothing.
+The search, the speech to text and the backup model run on Cloudflare's free plan: 10,000 units a day, about 11 for an answer by the backup model 4 for a spoken question and 47 for a spoken minute. Without them the chat still finds pages by word. If nothing is left at all, it shows the closest prepared answer from the site, or matching pages. The suggested questions always use a prepared answer, marked as such, so they cost nothing.
 
 ## Limits
 - It can still word something badly. The checks cover numbers, names and sources, not tone or every nuance.
-- The limit of 6 questions a minute and 150 a day per visitor (30 spoken) slows down a script, it does not stop a determined one.
+- The limit of 6 questions a minute and 150 a day per visitor (200 recordings) slows down a script, it does not stop a determined one.
 - Anthropic keeps questions for up to 30 days. Say so in your privacy policy, as [mine](https://adnaneautomations.com/privacy) does.
 - After changing the site, the fact sheets have to be built again.
 

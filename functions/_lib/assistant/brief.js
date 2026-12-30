@@ -1,7 +1,7 @@
 /* Taking down what a visitor needs. The code decides the steps: at most three questions, one draft, two corrections, one mail.
    Claude only fills in the next question or the draft, and every line is checked against the visitor's own words.
    When Claude is not available or over its budget, prepared questions and the visitor's own words do the job. */
-export const MAX = { questions: 3, corrections: 2, calls: 7, odd: 2, text: 5000, all: 15000, talksPerDay: 60, mailsPerDay: 30, dollarsPerDay: 0.5, reserve: 0.03, dollarsPerMonth: 2.5, hours: 24 };
+export const MAX = { questions: 3, corrections: 2, calls: 7, heard: 12, odd: 2, text: 5000, all: 15000, talksPerDay: 60, mailsPerDay: 30, dollarsPerDay: 0.5, reserve: 0.03, dollarsPerMonth: 2.5, hours: 24 };
 
 const ASK = {
   en: ["How does this work today? Who does what, and in which tools?", "About how often does it happen, or how much of it is there in a normal week?", "What should be different when it is finished?"],
@@ -151,6 +151,8 @@ export function counters(db, now = Date.now()) {
     async start() { if (!(await add("talks", 1, MAX.talksPerDay))) return null; const id = crypto.randomUUID(); await db.batch([db.prepare("DELETE FROM talk WHERE made < ?").bind(old), db.prepare("INSERT INTO talk (id, made) VALUES (?, ?)").bind(id, now)]); return id; },
     // Takes one of the calls of this conversation in one statement, so sending the same step many times at once does not help.
     take: (id) => db.prepare("UPDATE talk SET calls = calls + 1 WHERE id = ?1 AND made > ?2 AND sent = 0 AND odd < ?3 RETURNING calls, asked, drafts, odd").bind(id, old, MAX.odd).first(),
+    // Counts a recording of this conversation.
+    hear: (id) => db.prepare("UPDATE talk SET heard = heard + 1 WHERE id = ?1 AND made > ?2 AND sent = 0 AND odd < ?3 RETURNING heard").bind(id, old, MAX.odd).first(),
     // Sets a little money aside before each call, so many calls at once stay within the budget too. `count` corrects it to the real price.
     async rich() { const r = await db.prepare("SELECT COALESCE(SUM(dollars), 0) month FROM day WHERE day >= ?").bind(day.slice(0, 8) + "01").first(); return r.month < MAX.dollarsPerMonth && !!(await add("dollars", MAX.reserve, MAX.dollarsPerDay)); },
     count: (id, { asked = 0, drafts = 0, odd = 0, dollars = 0 }) => db.batch([db.prepare("UPDATE talk SET asked = asked + ?2, drafts = drafts + ?3, odd = odd + ?4 WHERE id = ?1").bind(id, asked, drafts, odd), db.prepare("INSERT INTO day (day, dollars) VALUES (?1, ?2) ON CONFLICT(day) DO UPDATE SET dollars = dollars + ?2").bind(day, dollars)]),

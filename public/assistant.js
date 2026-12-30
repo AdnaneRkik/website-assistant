@@ -98,7 +98,7 @@
   let request = null;
   async function needs(first) {
     if (busy || request) return; hush(); drop(); root.classList.add("is-brief"); const host = $(".ask__brief");
-    try { if (!window.Brief) await new Promise((ok, no) => { const s = el("script"); s.src = "/brief.js?v=2"; s.onload = ok; s.onerror = no; document.head.append(s); }); } catch (e) { location.href = "/audit"; return; }
+    try { if (!window.Brief) await new Promise((ok, no) => { const s = el("script"); s.src = "/brief.js?v=3"; s.onload = ok; s.onerror = no; document.head.append(s); }); } catch (e) { location.href = "/audit"; return; }
     if (request || !root.classList.contains("is-brief")) return; request = window.Brief.open(host, { mark: MARK, first, onDone: chat }); if (!small.matches) request.focus();
   }
   function chat() { request?.stop(); request = null; root.classList.remove("is-brief"); }
@@ -334,7 +334,7 @@
   // A request that was started on another page of the site is still there.
   const waiting = () => { try { return sessionStorage.getItem("ask-brief") === "1" && (JSON.parse(sessionStorage.getItem("brief") || "null")?.items.length || 0) > 2; } catch (e) { return false; } };
   function toggle(open) {
-    if (!open) { hush(); drop(); note(); }
+    if (!open) { hush(); drop(); note(); request?.pause(); }
     root.classList.toggle("is-open", open); opener.setAttribute("aria-expanded", String(open)); document.documentElement.classList.toggle("ask-full", open && small.matches);
     if (open) { labels(); grow(); if (window.sessionStorage && waiting()) needs(); if (!small.matches && !root.classList.contains("is-brief")) input.focus({ preventScroll: true }); else $("[data-do=close]").focus({ preventScroll: true }); } else opener.focus({ preventScroll: true });
   }
