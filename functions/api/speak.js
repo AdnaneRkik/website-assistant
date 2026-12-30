@@ -2,9 +2,9 @@ import { MAX_TEXT, speak, VOICES } from "../_lib/assistant/speak.js";
 import { overLimit } from "../_lib/assistant/limit.js";
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-const sound = (body) => new Response(body, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=86400" } });
+const sound = (body) => new Response(body, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "private, max-age=86400" } });
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const origin = request.headers.get("Origin");
   if (origin !== new URL(request.url).origin) return json({ error: "origin" }, 403);
   let body;
@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
   if (!text || text.length > MAX_TEXT || !Object.hasOwn(VOICES, lang)) return json({ error: "text" }, 400);
   // The same sentence is made once and then kept for a month at the nearest location.
   const store = typeof caches === "undefined" ? null : caches.default;
-  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`2 ${VOICES[lang]} ${text}`)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`3 ${VOICES[lang]} ${text}`)))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const key = new Request(`https://speak.internal/${lang}/${hash}`), kept = await store?.match(key);
   if (kept) return sound(kept.body);
   if (await overLimit(request, "speak", 30, 150)) return json({ error: "slow" }, 429);
@@ -21,6 +21,8 @@ export async function onRequestPost({ request, env }) {
   const quiet = !env.DEEPGRAM_API_KEY && await overLimit(request, "speak-free", 8, 10);
   const r = quiet ? null : await speak(env, text, lang);
   if (!r) return json({ error: "resting" }, 503);
-  await store?.put(key, new Response(r.body.slice(0), { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000" } }));
-  return sound(r.body);
+  if (!store) return sound(r.body);
+  const [now, later] = r.body.tee(); // one goes to the visitor straight away, one is kept
+  waitUntil(store.put(key, new Response(later, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "public, max-age=2592000" } })).catch((e) => console.error("speak: not kept", e.message)));
+  return sound(now);
 }

@@ -152,7 +152,7 @@
       for (;;) {
         const { value, done } = await reader.read(); if (me !== run) { voice?.stop(); return p.end(); }
         const lines = (rest + (value || "")).split("\n"); rest = done ? "" : lines.pop();
-        lines.filter((l) => l.trim()).forEach((l) => { const x = JSON.parse(l); if (x.step === "say") { if (!out.text) p.end(true); out.add(x.text); voice?.add(x.text); } else if (x.step) { p.step(x); if (x.step === "reading") voice?.moment(); } else r = x; });
+        lines.filter((l) => l.trim()).forEach((l) => { const x = JSON.parse(l); if (x.step === "say") { if (!out.text) p.end(true); out.add(x.text); } else if (x.step) { p.step(x); if (x.step === "reading") voice?.moment(); } else r = x; });
         if (done) break;
       }
     } catch (e) { /* the message below says it */ }
@@ -162,76 +162,86 @@
     const near = r.status === "resting" || (r.error && !["slow", "long"].includes(r.error)) ? closest(q) : null;
     if (near) { asked.add(near[0]); write(turn, t.closest, "ask__soft"); write(turn, near[0], "ask__q"); finish(turn, write(turn, near[1]), [{ title: near[2], link: near[3] }], ""); }
     else if (r.error) finish(turn, write(turn, t[r.error] || t.error));
-    else if (r.status === "answered") { if (!out.text) out.add(r.answer); else if (r.answer.length > out.text.length && r.answer.startsWith(out.text)) { const more = r.answer.slice(out.text.length).trim(); out.add(more); voice?.add(more); } finish(turn, out.left(), r.pages); earlier = q; }
+    else if (r.status === "answered") { if (!out.text) out.add(r.answer); else if (r.answer.length > out.text.length && r.answer.startsWith(out.text)) { const more = r.answer.slice(out.text.length).trim(); out.add(more); } finish(turn, out.left(), r.pages); earlier = q; }
     else if (r.status === "chat") finish(turn, write(turn, (TEXT[r.lang] || t).chat[r.kind]));
     else if (r.status === "not_found") finish(turn, write(turn, r.missing ? t.missing(r.missing) : t.none), ways);
     else finish(turn, write(turn, t[r.status] || t.error), r.pages.concat(ways.slice(0, 1)));
     busy = false; grow(); if (voice) voice.end(turn.querySelector(".ask__say"), spokenText(turn)); else if (!small.matches) input.focus({ preventScroll: true });
   }
 
-  /* Speaking the answer: /api/speak turns the text into a natural voice. The first sentence and the rest are made at the same time, so it starts sooner. */
-  const CAN_SPEAK = !!(window.Audio && window.URL?.createObjectURL);
-  const player = CAN_SPEAK ? new Audio() : null, clips = new Map(); let saying = null, heard = "", unlocked = false;
-  // Phones only allow sound from a player that was started by a tap, so the tap plays a moment of silence.
-  function unlock() { if (!CAN_SPEAK || unlocked) return; unlocked = true; player.src = URL.createObjectURL(new Blob([pcm(new Float32Array(160))], { type: "audio/wav" })); player.play().catch(() => { unlocked = false; }); }
-  function hush() { if (player && saying) { player.pause(); player.loop = false; player.onended = player.onerror = null; } if (saying) { saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; } }
+  /* Speaking the answer: /api/speak sends the sound while the voice is still being made, and it is played as it comes in.
+     The whole answer is one recording, because a voice made sentence by sentence sounds like a different person each time. */
+  const CAN_SPEAK = !!(window.AudioContext && window.ReadableStream), PITCH = 24000;
+  const clips = new Map(); let air = null, voiceNow = null, saying = null, heard = "";
+  // Phones only allow sound after a tap, so this runs in the tap itself.
+  function unlock() { if (!CAN_SPEAK) return; if (!air) air = new AudioContext({ sampleRate: PITCH }); if (air.state !== "running") air.resume().catch(() => {}); }
+  // iPhones: "playback" is heard with the silent switch on, "auto" lets the microphone work.
+  const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* not offered */ } };
+  function hush() { if (!saying) return; calm(.3); voiceNow?.stop(); saying.classList.remove("is-on", "is-wait"); saying.querySelector("span").textContent = T().listen; saying = null; }
   function clip(text, code) {
-    const id = code + text;
-    if (!clips.has(id)) clips.set(id, fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }), signal: AbortSignal.timeout(20000) }).then(async (r) => { if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }).catch((e) => { clips.delete(id); throw e; }));
-    return clips.get(id);
+    const id = code + text; if (clips.has(id)) return clips.get(id);
+    const c = { parts: [], length: 0, done: false, error: null, news: () => {} }; clips.set(id, c);
+    (async () => {
+      const r = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: code }), signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(r.status);
+      const from = r.body.getReader(); let left = new Uint8Array(0);
+      for (;;) {
+        const { value, done } = await from.read(); if (done) break;
+        const all = new Uint8Array(left.length + value.length); all.set(left); all.set(value, left.length); const n = all.length >> 1; left = all.slice(n * 2); if (!n) continue;
+        const v = new DataView(all.buffer), x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = v.getInt16(i * 2, true) / 32768;
+        c.parts.push(x); c.length += n; c.news();
+      }
+      if (!c.length) throw new Error("empty");
+    })().catch((e) => { c.error = e; clips.delete(id); }).finally(() => { c.done = true; c.news(); });
+    return c;
   }
-  // One short first piece, then pieces of at most 500 characters (the server takes 600), cut between sentences.
-  function split(text) {
-    const out = []; let max = 25;
-    for (const s of text.match(/[^.!?]+[.!?]+(?=\s|$)\s*|.+$/g) || [text]) for (const t of s.match(/.{1,500}(\s|$)|.{1,500}/g) || []) {
-      const last = out.length - 1; if (last >= 0 && (out[last].length < max || (last > 0 && out[last].length + t.length <= 500))) out[last] += t; else out.push(t);
-      if (out.length > 1) max = 0;
+  // Plays a clip while it is still arriving. Resolves when the last word is spoken or when it is stopped.
+  async function play(c, begin) {
+    unlock(); session("playback");
+    const out = air.createGain(), me = voiceNow = { live: true, stop() { if (!me.live) return; me.live = false; out.gain.setValueAtTime(1, air.currentTime); out.gain.linearRampToValueAtTime(0, air.currentTime + .08); setTimeout(() => out.disconnect(), 150); me.wake(); c.news(); }, wake() {} }; out.connect(air.destination);
+    let at = 0, next = 0, last = null; const more = () => new Promise((ok) => { c.news = ok; });
+    while (me.live) {
+      if (at < air.currentTime + .02) { // the start, or the connection was too slow: collect a little first
+        let ready = 0; for (let i = next; i < c.parts.length; i++) ready += c.parts[i].length;
+        if (!c.done && ready < PITCH * .35) { await more(); continue; }
+        if (!last && c.length) begin?.(); at = air.currentTime + (last ? .03 : .3);
+      }
+      if (next < c.parts.length) { const x = c.parts[next++], b = air.createBuffer(1, x.length, PITCH); b.copyToChannel(x, 0); last = air.createBufferSource(); last.buffer = b; last.connect(out); last.start(at); at += b.duration; continue; }
+      if (c.done) break; await more();
     }
-    return out.map((t) => t.trim()).filter(Boolean);
+    if (me.live && !last) throw c.error || new Error("empty");
+    if (me.live) await new Promise((ok) => { me.wake = ok; last.onended = ok; if (air.currentTime > at) ok(); });
+    if (voiceNow === me) voiceNow = null;
   }
   async function say(b, text) {
     const on = saying === b; hush(); if (on) return; unlock(); note();
-    const code = tongue(text), pieces = split(text);
     saying = b; b.classList.add("is-on", "is-wait"); b.querySelector("span").textContent = T().quiet;
-    const files = pieces.map((t) => clip(t, code)); files.forEach((f) => f.catch(() => {}));
-    try {
-      for (const f of files) {
-        const url = await f; if (saying !== b) return;
-        b.classList.remove("is-wait"); await play(url); if (saying !== b) return;
-      }
-      hush();
-    } catch (e) { if (saying !== b) return; hush(); note(T().mute); }
+    try { await play(clip(text, tongue(text)), () => b.classList.remove("is-wait")); if (saying === b) hush(); } catch (e) { if (saying !== b) return; hush(); note(T().mute); }
   }
-  const play = (url, loop = false) => new Promise((ok, no) => { player.loop = loop; player.src = url; player.onended = ok; player.onerror = no; player.play().catch(no); });
-  // One low, soft chord that slowly rises and falls while it works. Loaded when the microphone is tapped.
-  let chord = "";
-  const humming = () => chord && player.src === chord && !player.paused;
-  function hum() { if (chord && !humming()) play(chord, true).catch(() => {}); }
-  // A short fade before the voice, so the chord is not cut off.
-  async function calm() { if (!humming()) return; for (let v = .8; v > 0; v -= .2) { player.volume = v; await new Promise((ok) => setTimeout(ok, 35)); } if (humming()) player.pause(); player.volume = 1; }
-  const tune = () => { if (!chord) fetch("/assistant-thinking.wav").then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => { chord = URL.createObjectURL(b); }).catch(() => {}); };
+  /* One low, soft chord while it works. It starts from its quiet beginning, goes on without a break, becomes softer under
+     "let me have a look" and fades away under the first word of the answer. Loaded when the microphone is tapped. */
+  let chord = null, bed = null, wanted = false;
+  function tune() { if (!chord) fetch("/assistant-thinking.wav").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => air.decodeAudioData(b)).then((b) => { chord = b; if (wanted) hum(); }).catch(() => {}); }
+  function hum() {
+    wanted = true; if (bed || !chord || !air) return; session("playback");
+    const g = air.createGain(), s = air.createBufferSource(), t = air.currentTime; s.buffer = chord; s.loop = true; s.connect(g); g.connect(air.destination);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .5); s.start(t); bed = { g, s };
+  }
+  function level(to, sec) { if (!bed) return; const p = bed.g.gain, t = air.currentTime, v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(to, t + sec); }
+  function calm(sec) { wanted = false; if (!bed) return; level(0, sec); bed.s.stop(air.currentTime + sec + .05); bed = null; }
   let turnNo = 0; const moments = (code) => TEXT[code].moment[turnNo % 3];
-  /* A spoken question gets a spoken answer without a silence: a soft chord, "let me have a look", then the sentences as they arrive. */
+  /* A spoken question gets a spoken answer without a silence: the chord, "let me have a look", then the answer. */
   function talking() {
-    const code = TEXT[heard] ? heard : lang(), me = { classList: { add() {}, remove() {} }, querySelector: () => ({}) }, queue = []; let button = null, over = false, any = false, wake = () => {}, started = false, polite = null, idle;
+    const code = TEXT[heard] ? heard : lang(), me = { classList: { add() {}, remove() {} }, querySelector: () => ({}) }; let button = null, answer = false, polite = null;
     const on = () => saying === me || (button && saying === button);
     hush(); saying = me; hum();
-    const put = (text) => { any = true; const f = clip(text, tongue(text)); f.catch(() => {}); queue.push(f); wake(); };
-    (async () => {
-      try {
-        for (;;) {
-          if (!queue.length) { if (over) break; await new Promise((ok) => { wake = ok; }); if (!on()) return; continue; }
-          const url = await queue.shift(); if (!on()) return; started = true; await polite; clearTimeout(idle); await calm(); if (!on()) return;
-          button?.classList.remove("is-wait"); await play(url); if (!on()) return; idle = setTimeout(() => { if (on()) hum(); }, 600);
-        }
-        clearTimeout(idle); hush();
-      } catch (e) { clearTimeout(idle); if (on()) hush(); }
-    })();
     return {
-      moment() { clip(moments(code), code).then((url) => { if (on() && !started && !polite) polite = calm().then(() => on() && play(url)).catch(() => {}).then(() => { if (on() && !started) hum(); }); }).catch(() => {}); },
-      add: put,
-      end(b, text) { if (!on()) return; if (!any) split(text).forEach(put); over = true; button = b; saying = b; b.classList.add("is-on"); if (!started) b.classList.add("is-wait"); b.querySelector("span").textContent = T().quiet; wake(); },
-      stop() { if (on()) hush(); over = true; wake(); },
+      moment() { if (polite) return; const c = clip(moments(code), code); polite = (async () => { while (!c.done && c.length < PITCH * .35) await new Promise((ok) => setTimeout(ok, 40)); if (!on() || answer || c.error) return; await play(c, () => level(.3, .4)); if (on()) level(1, .6); })().catch(() => {}); },
+      async end(b, text) {
+        if (!on()) return; button = b; saying = b; answer = true; b.classList.add("is-on", "is-wait"); b.querySelector("span").textContent = T().quiet;
+        const c = clip(text, tongue(text)); await polite; if (!on()) return;
+        try { await play(c, () => { b.classList.remove("is-wait"); calm(.9); }); } catch (e) { /* the text is there to read */ } if (on()) hush();
+      },
+      stop() { if (on()) hush(); },
     };
   }
   // The language of the text itself, because a Spanish question on the English page gets a Spanish answer.
@@ -246,7 +256,8 @@
   const spokenText = (turn) => [...turn.querySelectorAll(".ask__text")].map((p) => p.textContent).join(" ").slice(0, 900);
   log.addEventListener("click", (e) => { const b = e.target.closest(".ask__say"); if (b) say(b, spokenText(b.closest(".ask__turn"))); });
 
-  /* Listening: records until the visitor stops talking, at most 15 seconds, and sends a small WAV file to /api/voice. */
+  /* Listening: records until the visitor stops talking, at most 15 seconds, and sends a small WAV file to /api/voice.
+     After half a second of silence it already sends what it has. If the visitor goes on talking, that draft is thrown away. */
   let take = null;
   function note(message) { const n = $(".ask__note"); n.textContent = message || T().note + " "; if (!message) n.append(Object.assign(document.createElement("a"), { href: "/privacy", textContent: T().policy })); n.classList.toggle("is-message", !!message); }
   const face = (on, text = "") => { root.classList.toggle("is-listening", on); $(".ask__rec").hidden = !on; $(".ask__hear").textContent = text; $("[data-do=stop]").hidden = !on || !take?.live; };
@@ -254,31 +265,40 @@
   function drop() { const t = take; if (!t) return; if (saying === WAITING) hush(); take = null; t.end(); face(false); }
   async function record() {
     if (busy || take) return; hush(); note();
-    unlock();
-    const me = take = { live: true, end() { me.live = false; clearInterval(me.timer); if (me.rec?.state === "recording") me.rec.stop(); me.stream?.getTracks().forEach((t) => t.stop()); if (me.ctx?.state !== "closed") me.ctx?.close(); } };
+    unlock(); session("auto");
+    const me = take = { live: true, end() { me.live = false; clearInterval(me.timer); me.draft?.stop.abort(); if (me.rec?.state === "recording") me.rec.stop(); me.stream?.getTracks().forEach((t) => t.stop()); if (me.ctx?.state !== "closed") me.ctx?.close(); } };
     try { me.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { if (take === me) take = null; return note(T().blocked); }
     if (take !== me) return me.end();
-    turnNo++; if (CAN_SPEAK) tune(); if (CAN_SPEAK) clip(moments(lang()), lang()).catch(() => {}); // ready by the time it is needed
-    const chunks = [], rec = me.rec = new MediaRecorder(me.stream), done = new Promise((ok) => { rec.onstop = ok; });
+    turnNo++; if (CAN_SPEAK) { tune(); clip(moments(lang()), lang()); } // ready by the time it is needed
+    const chunks = []; let drafts = 0; const rec = me.rec = new MediaRecorder(me.stream), done = new Promise((ok) => { rec.onstop = ok; });
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); }; rec.start();
     face(true, T().hear); note(T().private); $("[data-do=stop]").focus({ preventScroll: true });
     // loudness, five times the resting noise counts as talking
     const ctx = me.ctx = new AudioContext(), ear = ctx.createAnalyser(), data = new Float32Array(1024), bars = [...root.querySelectorAll(".ask__bars i")]; ctx.createMediaStreamSource(me.stream).connect(ear); ear.fftSize = 1024;
+    const heardIn = async (parts, stop) => { const res = await fetch("/api/voice?lang=" + lang(), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: await wav(new Blob(parts, { type: rec.mimeType })), signal: AbortSignal.any ? AbortSignal.any([stop.signal, AbortSignal.timeout(25000)]) : stop.signal }); return res.json(); };
+    const draft = (at) => {
+      const d = me.draft = { at, stop: new AbortController(), text: "" }; drafts++;
+      d.result = new Promise((ok) => { rec.addEventListener("dataavailable", ok, { once: true }); rec.requestData(); }).then(() => heardIn([...chunks], d.stop)).then((r) => { d.text = r.text || ""; return r; }); d.result.catch(() => {});
+    };
     let floor = 1, last = 0, talked = 0; const start = performance.now(); me.stop = () => { if (rec.state === "recording") rec.stop(); };
     me.timer = setInterval(() => {
       ear.getFloatTimeDomainData(data); const loud = Math.sqrt(data.reduce((n, x) => n + x * x, 0) / data.length), now = performance.now() - start;
       floor = Math.min(floor, Math.max(loud, .0015)); if (loud > Math.max(floor * 4, .008)) { talked += 60; last = now; }
       bars.forEach((b, i) => { b.style.transform = `scaleY(${Math.min(1, .14 + loud * (7 - Math.abs(i - 2) * 1.6) * (.75 + Math.random() * .5))})`; });
-      if (now > 15000 || (talked > 240 && now - last > 1300) || (!talked && now > 7000)) me.stop();
+      const quiet = now - last;
+      if (me.draft && me.draft.at !== last) { me.draft.stop.abort(); me.draft = null; }
+      if (talked > 240 && quiet > 500 && !me.draft && drafts < 4 && rec.state === "recording") draft(last);
+      // A finished question needs no long wait.
+      if (now > 15000 || (talked > 240 && quiet > (/[?？]\s*$/.test(me.draft?.text || "") ? 850 : 1300)) || (!talked && now > 7000)) { me.at = last; me.stop(); }
     }, 60);
-    await done; if (take !== me) return; me.end();
+    await done; if (take !== me) return; const early = me.at === me.draft?.at ? me.draft : null; if (early) me.draft = null; me.end();
     if (talked < 120) { drop(); return note(T().silent); }
     face(true, T().wait); if (CAN_SPEAK) { saying = WAITING; hum(); }
     let r = { error: "resting" };
-    try { const res = await fetch("/api/voice?lang=" + lang(), { method: "POST", headers: { "Content-Type": "audio/wav" }, body: await wav(new Blob(chunks, { type: rec.mimeType })), signal: AbortSignal.timeout(25000) }); r = await res.json(); } catch (e) { /* the message below says it */ }
+    try { r = await (early ? early.result.then((x) => (x.text ? x : Promise.reject())).catch(() => heardIn(chunks, new AbortController())) : heardIn(chunks, new AbortController())); } catch (e) { /* the message below says it */ }
     if (take !== me) return; if (r.text?.trim().length > 1 && saying === WAITING) saying = null; // the chord goes on until the answer
     drop(); if (saying === WAITING) hush();
-    if (r.text) { heard = r.lang; submit(r.text, true); } else note(T()[r.error === "slow" ? "slow" : r.error === "silent" ? "silent" : "novoice"]);
+    if (r.text) { heard = r.lang; heard = tongue(r.text); submit(r.text, true); } else note(T()[r.error === "slow" ? "slow" : r.error === "silent" ? "silent" : "novoice"]);
   }
   async function wav(blob) {
     const ctx = new AudioContext(), sound = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();

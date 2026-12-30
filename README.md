@@ -14,7 +14,7 @@ While it works, the window shows which parts of the site it is reading. Afterwar
 1. The visitor taps the microphone and asks. The recording stops by itself after a short silence, or after 15 seconds.
 2. Whisper on Cloudflare writes the question down. The visitor sees that text, so a misheard word is easy to spot.
 3. The question takes the same path as a typed one, with the same checks.
-4. The answer is read aloud in a natural voice (Deepgram Aura-2), sentence by sentence, so it starts before the last one is written. Until then the visitor hears a soft chord and a short "let me have a look".
+4. The answer is read aloud in a natural voice (Deepgram Aura-2). The whole answer is one recording, because a voice made sentence by sentence changes its pitch each time, and it is played while it is still being made. Until then the visitor hears a soft chord and a short "let me have a look".
 
 With a `DEEPGRAM_API_KEY` the text goes to Deepgram, without one to the same kind of voices on Cloudflare Workers AI, which has English and Spanish but no French. Each clip is cached for 30 days, and each visitor has a limit.
 
