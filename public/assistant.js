@@ -242,10 +242,17 @@
     };
   }
   // The language of the text itself, because a Spanish question on the English page gets a Spanish answer.
+  // Every small word counts, so one short sentence is enough. What the microphone heard only decides when nothing else does.
+  const SMALL = {
+    en: "the and is are was were this that these with can you your he his him has have had for of to in it on at by from not do does did my me we what where how who which when so an any please here there yes will would should or if be been out about",
+    es: "el los las y con una uno unos unas para por puede puedes pueden esta este esto estos del al que en es son ha han su sus se lo no mi mis muy como cuando donde cual tu te le les sin sobre tambien aqui si o hace tiene trabaja ese esa eso ya mas pero horas anos",
+    fr: "le les et avec une un pour par peut peuvent cette ce ces cet des du est sont au aux dans sur il elle ils ne pas que qui ou vous votre vos nous je tu mon ma mes son sa ses en a ont oui non plus mais comme quand quel quelle ici chez comment pendant d l qu c n s j",
+  };
+  const little = Object.fromEntries(Object.entries(SMALL).map(([l, w]) => [l, new Set(w.split(" "))]));
   function tongue(text) {
-    const n = (r) => (text.toLowerCase().match(r) || []).length;
-    const c = { en: n(/\b(the|and|is|this|with|can|you|has|for|to|of)\b/g), es: n(/[¿¡ñ]|\b(el|los|las|y|con|una|para|puede|esta|del|que)\b/g), fr: n(/[çœ]|\b(le|les|et|avec|une|pour|peut|cette|des|du|est|vous)\b/g) };
-    const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return c[top] > 1 ? top : heard || lang();
+    const t = text.toLowerCase(), words = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]+/g) || [], c = { en: 0, es: (t.match(/[¿¡ñáíóú]/g) || []).length, fr: (t.match(/[çœèêàùîôû]/g) || []).length };
+    words.forEach((w) => { for (const l in little) if (little[l].has(w)) c[l]++; });
+    const [top, next] = Object.keys(c).sort((a, b) => c[b] - c[a]); return c[top] > c[next] ? top : heard || lang();
   }
   function speaker() {
     const b = el("button", "ask__say"); b.type = "button"; b.innerHTML = icon('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/>', 1.9) + "<span></span>"; b.querySelector("span").textContent = T().listen; return b;
