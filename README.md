@@ -66,7 +66,7 @@ It costs about 2 to 3 cents per conversation, and up to about 10 cents when seve
 If the first sentence already fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-52 questions, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 93 checks without any AI.
+52 questions on December 30, 2026, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). Four questions were added since and wait for the next run. `npm test` runs 93 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.
@@ -77,10 +77,10 @@ Four things the tests caught:
 ## Cost
 About 1 cent per question for Claude. With a prepaid account and a monthly limit it cannot run up a bill: when the limit is reached, the free model answers. After 100 questions a day from one visitor it does so too.
 
-The search, the speech to text and the backup model run on Cloudflare's free plan: 10,000 units a day, about 11 for an answer by the backup model 4 for a spoken question and 47 for a spoken minute. Without them the chat still finds pages by word. If nothing is left at all, it shows the closest prepared answer from the site, or matching pages. The suggested questions always use a prepared answer, marked as such, so they cost nothing.
+The search, the speech to text and the backup model run on Cloudflare's free plan: 10,000 units a day, about 11 for an answer by the backup model, 4 for a spoken question and 47 for a spoken minute. Without them the chat still finds pages by word. If nothing is left at all, it shows the closest prepared answer from the site, or matching pages. The suggested questions always use a prepared answer, marked as such, so they cost nothing.
 
 ## Limits
-- It can still word something badly. The checks cover numbers, names and sources, not tone or every nuance.
+- It can still word something badly. The checks cover numbers, names and sources, not tone or every nuance. An invented claim that has no name or number in it can get through.
 - The limit of 6 questions a minute and 150 a day per visitor (200 recordings) slows down a script, it does not stop a determined one.
 - Anthropic keeps questions for up to 30 days. Say so in your privacy policy, as [mine](https://adnaneautomations.com/privacy) does.
 - After changing the site, the fact sheets have to be built again.

@@ -1,5 +1,5 @@
 // Runs the request conversation with real Claude and prints it. ANTHROPIC_API_KEY=... node eval/briefs.mjs [id ...]
-// The cases "file-..." open made-up files in eval/files and also need CF_ACCOUNT and CF_TOKEN for the free converter.
+// The cases "file-..." open sample files in eval/files and also need CF_ACCOUNT and CF_TOKEN for the free converter.
 import fs from "node:fs"; import { step } from "../functions/_lib/assistant/brief.js"; import { claudeForm } from "../functions/_lib/assistant/claude.js"; import { opened } from "../functions/_lib/assistant/files.js"; import { restAi } from "../scripts/rest-ai.mjs";
 const only = process.argv.slice(2), cases = JSON.parse(fs.readFileSync(new URL("./briefs.json", import.meta.url))).filter((c) => !only.length || only.includes(c.id));
 const write = claudeForm(process.env.ANTHROPIC_API_KEY); let total = 0;

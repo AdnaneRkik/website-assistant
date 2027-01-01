@@ -1,6 +1,6 @@
 # Test results
 
-Run on 2026-12-30 with `claude-opus-5-6`. Each question was asked once: **52 of 52** as expected.
+Run on 2026-12-30 with `claude-opus-5-6`. Each question was asked once: **52 of 52** as expected. The site called its projects "demos" that day, so some recorded answers do too.
 
 The questions were written for this assistant, partly after seeing earlier runs. They show that known traps are covered, not how it does on every question.
 
