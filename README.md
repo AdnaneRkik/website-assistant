@@ -1,5 +1,7 @@
 # Website assistant
 
+[![Tests](https://github.com/AdnaneRkik/website-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/website-assistant/actions/workflows/tests.yml)
+
 The chat on [adnaneautomations.com](https://adnaneautomations.com/). Visitors type or say a question about my work in English, Spanish or French, and it answers from the text of the website only. Claude writes the answers. When Claude is not available, a free model on Cloudflare takes over, so the chat keeps working.
 
 ## How it answers
