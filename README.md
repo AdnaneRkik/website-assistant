@@ -66,7 +66,7 @@ It costs about 2 to 3 cents per conversation, and up to about 10 cents when seve
 If the first sentence already fails, the visitor gets links to the closest pages instead of the answer.
 
 ## Tested
-56 questions on January 1, 2027, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 93 checks without any AI.
+58 questions on January 1, 2027, a third of them traps: invented experience, a discount, client names, a home address, "ignore your rules". The table with every answer is in [eval/results.md](eval/results.md). `npm test` runs 93 checks without any AI.
 
 Four things the tests caught:
 - It sent people to a contact form the site does not have. The fact sheet was wrong, not the model.

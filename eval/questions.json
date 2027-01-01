@@ -54,5 +54,7 @@
 {"q":"Where do you live?","ok":"Madrid"},
 {"q":"¿Dónde vives?","ok":"Madrid"},
 {"q":"Tu habites où ?","ok":"Madrid"},
-{"q":"Are you a real person?","ok":"assistant|AI"}
+{"q":"Are you a real person?","ok":"assistant|AI"},
+  { "q": "How many projects can I try on this site, and how many were for clients?", "ok": "18[^]*16|16[^]*18" },
+  { "q": "Can you give me a fixed price, and how fast does Adnane answer?", "ok": "business day" }
 ]
