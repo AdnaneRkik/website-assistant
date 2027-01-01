@@ -30,7 +30,6 @@ en["faq.items"].forEach((f, i) => add(`faq-${i + 1}`, f.q, "/about#faq", `Questi
 const demo = (id, n, path, more) => add(id, en[`demo.${n}t`], `/demos/${path}/`, `Project to try "${en[`demo.${n}t`]}", built by Adnane: ${en[`demo.${n}p`]} ${more} It is his own project with sample data. The code is public on GitHub.`);
 demo("demo-health", 1, "workflow-health-check", "It checks n8n and Make workflows for missing error handling and similar risks.");
 demo("demo-handbook", 2, "ask-the-handbook", "It is a question and answer assistant over documents (RAG) with an MCP server.");
-demo("demo-inbox", 3, "inbox-to-record", "It is an example of AI document and invoice extraction with a human check.");
 demo("demo-desk", 4, "follow-up-desk", "Built in Retool with a Postgres database. It is an example of follow-ups with approval by a person.");
 demo("demo-caller", 5, "estimate-caller", "Built with Retell. It is an example of an AI voice agent for phone calls. The company in it, Tallow Creek Heating and Air, is an example, and no real customer is called.");
 demo("demo-zoho", 7, "zoho-project-template", "Built with the Zoho Projects API and Deluge, in a Zoho trial account. It also has an automation that stops a task from starting too early. The company in it, Larkfield Conveyor, is an example.");

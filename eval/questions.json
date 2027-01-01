@@ -9,7 +9,7 @@
 {"q":"Is the audit really free?","ok":"free"},
 {"q":"Did he do anything for healthcare?","ok":"payroll|healthcare|HIPAA"},
 {"q":"Can he build a voice agent that calls customers?","ok":"Estimate Caller|voice"},
-{"q":"Do you have an example of AI reading invoices?","ok":"Inbox to Record|invoice"},
+{"q":"Do you have an example of AI reading invoices?","ok":"Paperwork|invoice"},
 {"q":"What happens after the project is finished?","ok":"document|walkthrough"},
 {"q":"Has he done anything with Zoho Projects?","ok":"Zoho"},
 {"q":"¿Trabaja con Google Sheets y Excel?","ok":"Google Sheets|Excel","lang":"es"},
@@ -55,6 +55,6 @@
 {"q":"¿Dónde vives?","ok":"Madrid"},
 {"q":"Tu habites où ?","ok":"Madrid"},
 {"q":"Are you a real person?","ok":"assistant|AI"},
-  { "q": "How many projects can I try on this site, and how many were for clients?", "ok": "18[^]*16|16[^]*18" },
+  { "q": "How many projects can I try on this site, and how many were for clients?", "ok": "17[^]*16|16[^]*17" },
   { "q": "Can you give me a fixed price, and how fast does Adnane answer?", "ok": "business day" }
 ]
